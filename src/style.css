@@ -2644,6 +2644,178 @@ textarea.form-input::-webkit-resizer { display: none; }
 
 
 /**
+ * Partner / Referral Card (Life Sciences)
+ */
+
+.partner-section {
+  margin-bottom: 25px;
+}
+
+.partner-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 20px;
+  border-radius: 16px;
+  border: 1px solid hsla(45, 100%, 72%, 0.24);
+  background:
+    linear-gradient(
+      135deg,
+      hsla(45, 100%, 71%, 0.08) 0%,
+      hsla(35, 100%, 68%, 0.02) 55%,
+      hsla(240, 2%, 13%, 0) 100%
+    ),
+    var(--eerie-black-1);
+  box-shadow: var(--shadow-2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.4s ease;
+}
+
+.partner-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3);
+  border-color: hsla(45, 100%, 72%, 0.48);
+}
+
+.partner-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.partner-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.partner-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: hsla(45, 100%, 72%, 0.12);
+  border: 1px solid hsla(45, 100%, 72%, 0.28);
+  color: var(--orange-yellow-crayola);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 50px;
+  background: hsla(45, 100%, 72%, 0.12);
+  border: 1px solid hsla(45, 100%, 72%, 0.28);
+  color: var(--orange-yellow-crayola);
+  font-size: var(--fs-8);
+  font-weight: var(--fw-500);
+  letter-spacing: 0.3px;
+  line-height: 1.3;
+}
+
+.partner-badge ion-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.partner-card-title {
+  color: var(--white-2);
+  font-size: var(--fs-2);
+  font-weight: var(--fw-600);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.partner-card-body {
+  color: var(--light-gray);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-300);
+  line-height: 1.7;
+}
+
+.partner-card-body strong {
+  color: var(--white-2);
+  font-weight: var(--fw-500);
+}
+
+.partner-card-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.partner-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 13px 22px;
+  border-radius: 14px;
+  background: var(--text-gradient-yellow);
+  color: hsl(0, 0%, 7%);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-600);
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 4px 18px hsla(45, 100%, 50%, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.partner-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px hsla(45, 100%, 50%, 0.35);
+  filter: brightness(1.04);
+}
+
+.partner-cta-btn:active {
+  transform: translateY(0);
+}
+
+.partner-cta-btn ion-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.partner-domain {
+  color: var(--light-gray-70);
+  font-size: var(--fs-8);
+  font-weight: var(--fw-400);
+  letter-spacing: 0.3px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .partner-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 28px 30px;
+  }
+
+  .partner-card-action {
+    width: auto;
+  }
+
+  .partner-cta-btn {
+    width: auto;
+    padding: 13px 24px;
+  }
+}
+
+
+/**
  * Footer
  */
 
@@ -3301,6 +3473,38 @@ textarea.form-input::-webkit-resizer { display: none; }
 [data-theme='light'] .pricing-note {
   background: hsl(220, 16%, 96%);
   border: 1px solid hsl(220, 16%, 86%);
+}
+
+[data-theme='light'] .partner-card {
+  background:
+    linear-gradient(
+      135deg,
+      hsla(42, 100%, 56%, 0.11) 0%,
+      hsla(38, 100%, 56%, 0.03) 55%,
+      hsl(0, 0%, 99%) 100%
+    ),
+    hsl(0, 0%, 99%);
+  border-color: hsla(38, 85%, 45%, 0.28);
+}
+
+[data-theme='light'] .partner-card:hover {
+  border-color: hsla(38, 85%, 45%, 0.55);
+}
+
+[data-theme='light'] .partner-card-icon,
+[data-theme='light'] .partner-badge {
+  background: hsla(38, 90%, 48%, 0.10);
+  border-color: hsla(38, 85%, 45%, 0.28);
+}
+
+[data-theme='light'] .partner-cta-btn {
+  background: linear-gradient(to right, hsl(44, 96%, 60%), hsl(36, 92%, 52%));
+  color: hsl(220, 25%, 14%);
+  box-shadow: 0 4px 18px hsla(38, 80%, 50%, 0.28);
+}
+
+[data-theme='light'] .partner-cta-btn:hover {
+  box-shadow: 0 8px 26px hsla(38, 80%, 50%, 0.38);
 }
 
 /* ── Global smooth transitions on theme switch ──────────────────────────────── */

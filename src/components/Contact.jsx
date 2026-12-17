@@ -94,6 +94,48 @@ function Contact({ activePage }) {
         </div>
       </section>
 
+      {/* Recommended Partner — Life Sciences */}
+      <section className="partner-section" aria-labelledby="partner-heading">
+        <div className="partner-card">
+          <div className="partner-card-content">
+            <div className="partner-card-header">
+              <div className="partner-card-icon" aria-hidden="true">
+                <ion-icon name="leaf-outline"></ion-icon>
+              </div>
+              <span className="partner-badge">
+                <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+                <span>Recommended Life Science Partner</span>
+              </span>
+            </div>
+
+            <h3 id="partner-heading" className="partner-card-title">
+              Looking for Biology &amp; Life Sciences Tutoring?
+            </h3>
+
+            <p className="partner-card-body">
+              NxtStep Tutoring focuses exclusively on Mathematics and does not offer Life Sciences
+              classes. If you need dedicated support in{' '}
+              <strong>AP Biology</strong>, <strong>AP Environmental Science</strong>,{' '}
+              <strong>AP Psychology</strong>, or <strong>USABO</strong>, we warmly recommend{' '}
+              <strong>Jivanaut Test Prep</strong> for personalized 1-on-1 coaching.
+            </p>
+          </div>
+
+          <div className="partner-card-action">
+            <a
+              href="https://www.jivanauttestprep.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="partner-cta-btn"
+            >
+              <span>Contact for Life Sciences</span>
+              <ion-icon name="open-outline" aria-hidden="true"></ion-icon>
+            </a>
+            <span className="partner-domain">jivanauttestprep.com</span>
+          </div>
+        </div>
+      </section>
+
       {/* Advertisement Banner
       <section className="ad-banner">
         <img src="/assets/images/image.png" alt="Advertisement" className="ad-banner-img" />
