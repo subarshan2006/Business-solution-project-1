@@ -1,3 +1,5 @@
+import Footer from './Footer'
+
 const experience = [
   {
     title: 'Self-Employed Online Math Tutor',
@@ -168,9 +170,7 @@ function About({ activePage, setActivePage }) {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <p>© 2026 Kavitha JR — Online Math Tutor. All rights reserved.</p>
-      </footer>
+      <Footer />
 
     </article>
   )

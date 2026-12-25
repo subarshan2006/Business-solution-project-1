@@ -1,4 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
+import Footer from './Footer'
+import PrivacyNotice from './PrivacyNotice'
 
 const feedbacks = [
   {
@@ -161,6 +163,7 @@ function Home({ activePage, setActivePage }) {
             <span>Learn More</span>
           </button>
         </div>
+        <PrivacyNotice context="enquiry" />
       </section>
 
       {/* Divider */}
@@ -314,6 +317,7 @@ function Home({ activePage, setActivePage }) {
             <span>WhatsApp Me</span>
           </a>
         </div>
+        <PrivacyNotice context="enquiry" />
         
         <ul className="social-list" style={{ justifyContent: 'center', marginTop: '30px' }}>
           <li className="social-item">
@@ -334,9 +338,7 @@ function Home({ activePage, setActivePage }) {
         </ul>
       </section>
 
-      <footer style={{ marginTop: '60px', textAlign: 'center', color: 'var(--light-gray)', fontSize: 'var(--fs-8)', paddingBottom: '30px' }}>
-        © 2026 Kavitha JR — Online Math Tutor. All rights reserved.
-      </footer>
+      <Footer />
 
     </article>
   )

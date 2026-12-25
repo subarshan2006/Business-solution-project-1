@@ -1,3 +1,6 @@
+import Footer from './Footer'
+import PrivacyNotice from './PrivacyNotice'
+
 function Services({ activePage, setActivePage }) {
   return (
     <article className={`services${activePage === 'services' ? ' active' : ''}`} data-page="services">
@@ -192,6 +195,7 @@ function Services({ activePage, setActivePage }) {
             <ion-icon name="calendar-outline"></ion-icon>
             <span>Check Availability</span>
           </a>
+          <PrivacyNotice context="enquiry" />
           
           <ul className="social-list" style={{ justifyContent: 'center', marginTop: '30px' }}>
             <li className="social-item">
@@ -213,9 +217,7 @@ function Services({ activePage, setActivePage }) {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <p>© 2026 Kavitha JR — Online Math Tutor. All rights reserved.</p>
-      </footer>
+      <Footer />
 
     </article>
   )

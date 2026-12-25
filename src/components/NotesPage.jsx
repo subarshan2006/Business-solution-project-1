@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { getStudentBySlug } from '../data/students'
+import Footer from './Footer'
+import PrivacyNotice from './PrivacyNotice'
 
-const BASE_TITLE = 'Next Step Tutoring'
+const BASE_TITLE = 'Nxt Step Tutoring'
 
 function NotesPage() {
   const { slug } = useParams()
@@ -79,6 +81,7 @@ function NotesPage() {
             <ion-icon name="arrow-forward-outline"></ion-icon>
           </button>
         </form>
+        <PrivacyNotice context="student-record" />
 
         <div className="notes-demo-section">
           <button
@@ -141,6 +144,7 @@ function NotesPage() {
             </div>
           )}
         </div>
+        <Footer />
       </article>
     )
   }
@@ -163,6 +167,7 @@ function NotesPage() {
             <span>Try Again</span>
           </Link>
         </div>
+        <Footer />
       </article>
     )
   }
@@ -197,6 +202,7 @@ function NotesPage() {
       <div className="notes-footer">
         <p>Student records are updated after each class</p>
       </div>
+      <Footer />
     </article>
   )
 }

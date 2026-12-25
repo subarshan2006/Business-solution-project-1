@@ -9,6 +9,8 @@ import Services from './components/Services'
 import Contact from './components/Contact'
 import ThemeToggle from './components/ThemeToggle'
 import NotesPage from './components/NotesPage'
+import LegalPage from './components/LegalPage'
+import { POLICY_LINKS } from './data/policies'
 
 function Layout({ activePage, setActivePage, children }) {
   const [theme, setTheme] = useState(() => {
@@ -50,6 +52,20 @@ function App() {
             <NotesPage />
           </Layout>
         } />
+        {POLICY_LINKS.map((item) => {
+          const slug = item.to.slice(1)
+          return (
+            <Route
+              key={item.to}
+              path={item.to}
+              element={
+                <Layout activePage="legal" setActivePage={() => {}}>
+                  <LegalPage policySlug={slug} />
+                </Layout>
+              }
+            />
+          )
+        })}
         <Route path="*" element={
           <MainSiteRoutes />
         } />

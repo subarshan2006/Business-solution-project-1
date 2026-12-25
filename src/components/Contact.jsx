@@ -1,3 +1,6 @@
+import Footer from './Footer'
+import PrivacyNotice from './PrivacyNotice'
+
 function Contact({ activePage }) {
   return (
     <article className={`contact${activePage === 'contact' ? ' active' : ''}`} data-page="contact">
@@ -38,6 +41,7 @@ function Contact({ activePage }) {
             </a>
           </li>
         </ul>
+        <PrivacyNotice context="enquiry" />
       </section>
 
       {/* Availability info */}
@@ -142,9 +146,7 @@ function Contact({ activePage }) {
       </section> */}
 
       {/* Footer */}
-      <footer className="site-footer">
-        <p>© 2026 Kavitha JR — Online Math Tutor. All rights reserved.</p>
-      </footer>
+      <Footer />
 
     </article>
   )
