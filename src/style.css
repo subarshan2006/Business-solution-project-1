@@ -4423,3 +4423,522 @@ article,
   flex-shrink: 0;
   text-decoration: none;
 }
+
+/*-----------------------------------*\
+  #FOOTER TUTOR LOGIN & TUTOR PORTAL
+\*-----------------------------------*/
+
+.footer-actions {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.footer-tutor-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 15px;
+  border-radius: 10px;
+  background: var(--onyx);
+  border: 1px solid var(--jet);
+  color: var(--orange-yellow-crayola);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+  transition: all var(--transition-1);
+}
+
+.footer-tutor-login-btn:hover,
+.footer-tutor-login-btn:focus-visible {
+  border-color: var(--orange-yellow-crayola);
+  background: hsla(45, 100%, 72%, 0.1);
+  transform: translateY(-1px);
+}
+
+.footer-tutor-login-btn ion-icon {
+  font-size: 14px;
+}
+
+[data-theme='light'] .footer-tutor-login-btn {
+  background: hsl(220, 20%, 96%);
+  border-color: hsl(220, 16%, 84%);
+  color: hsl(38, 85%, 36%);
+}
+
+[data-theme='light'] .footer-tutor-login-btn:hover,
+[data-theme='light'] .footer-tutor-login-btn:focus-visible {
+  border-color: var(--orange-yellow-crayola);
+  background: hsla(38, 90%, 50%, 0.1);
+}
+
+.tutor-portal-page {
+  animation: fade 0.5s ease backwards;
+}
+
+.tutor-eyebrow {
+  display: inline-block;
+  font-size: var(--fs-8);
+  font-weight: var(--fw-600);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--orange-yellow-crayola);
+  margin-bottom: 6px;
+}
+
+.tutor-portal-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.tutor-portal-topbar .article-title {
+  margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .tutor-portal-topbar {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+}
+
+.tutor-session-pill {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--onyx);
+  border: 1px solid var(--jet);
+}
+
+@media (min-width: 768px) {
+  .tutor-session-pill {
+    display: inline-flex;
+    width: auto;
+    padding: 6px 8px 6px 12px;
+  }
+}
+
+.tutor-session-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--white-2);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+}
+
+.tutor-session-user ion-icon {
+  font-size: 26px;
+  color: var(--orange-yellow-crayola);
+  flex-shrink: 0;
+}
+
+.tutor-avatar-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--orange-yellow-crayola);
+}
+
+.tutor-session-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.tutor-session-meta small {
+  color: var(--light-gray-70);
+  font-size: 11px;
+  font-weight: var(--fw-400);
+  overflow-wrap: anywhere;
+}
+
+.tutor-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: hsla(0, 0%, 100%, 0.06);
+  color: var(--light-gray);
+  font-size: var(--fs-8);
+  font-weight: var(--fw-500);
+  transition: all var(--transition-1);
+}
+
+.tutor-logout-btn:hover {
+  background: hsla(0, 70%, 55%, 0.16);
+  color: #ff7b7b;
+}
+
+.tutor-login-card {
+  cursor: default;
+  max-width: 520px;
+  padding: 28px 24px;
+}
+
+.tutor-google-login-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.tutor-google-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsla(45, 100%, 72%, 0.12);
+  border: 1px solid hsla(45, 100%, 72%, 0.28);
+  color: var(--orange-yellow-crayola);
+  font-size: 26px;
+}
+
+.tutor-google-btn-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  min-height: 44px;
+}
+
+.tutor-setup-notice {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-left: 3px solid var(--orange-yellow-crayola);
+  background: hsla(45, 100%, 72%, 0.08);
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  line-height: 1.6;
+  text-align: left;
+}
+
+.tutor-setup-notice code {
+  color: var(--orange-yellow-crayola);
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.tutor-report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tutor-form-card {
+  cursor: default;
+  padding-top: 22px;
+}
+
+.tutor-section-title {
+  color: var(--white-2);
+  font-size: var(--fs-3);
+  margin-bottom: 6px;
+  text-transform: none;
+}
+
+.tutor-section-desc {
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.tutor-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .tutor-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tutor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tutor-field-label {
+  color: var(--white-2);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+}
+
+.tutor-optional-tag {
+  color: var(--light-gray-70);
+  font-weight: var(--fw-300);
+}
+
+.tutor-field-hint {
+  color: var(--light-gray-70);
+  font-size: var(--fs-8);
+}
+
+.tutor-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--eerie-black-2);
+  border: 1px solid var(--jet);
+  color: var(--white-2);
+  font-family: inherit;
+  font-size: var(--fs-6);
+  outline: none;
+  transition: border-color var(--transition-1), box-shadow var(--transition-1);
+}
+
+.tutor-input::placeholder {
+  color: var(--light-gray-70);
+}
+
+.tutor-input:focus {
+  border-color: var(--orange-yellow-crayola);
+  box-shadow: 0 0 0 3px hsla(45, 100%, 72%, 0.12);
+}
+
+.tutor-select {
+  cursor: pointer;
+}
+
+.tutor-textarea {
+  resize: vertical;
+  min-height: 105px;
+  line-height: 1.55;
+}
+
+.tutor-progress-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+@media (min-width: 768px) {
+  .tutor-progress-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tutor-rating-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--eerie-black-2);
+  border: 1px solid var(--jet);
+}
+
+.tutor-rating-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.tutor-rating-btn {
+  padding: 10px 0;
+  border-radius: 10px;
+  background: var(--onyx);
+  border: 1px solid var(--jet);
+  color: var(--light-gray);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-600);
+  transition: all var(--transition-1);
+}
+
+.tutor-rating-btn:hover {
+  border-color: var(--orange-yellow-crayola);
+  color: var(--white-2);
+}
+
+.tutor-rating-btn.active {
+  background: var(--text-gradient-yellow);
+  border-color: transparent;
+  color: hsl(0, 0%, 7%);
+  box-shadow: 0 4px 14px hsla(45, 100%, 72%, 0.28);
+}
+
+.tutor-rating-hints {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--light-gray-70);
+  font-size: var(--fs-8);
+}
+
+.tutor-optional-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tutor-form-error {
+  margin-bottom: 0;
+}
+
+.tutor-submit-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+  .tutor-submit-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.tutor-destination-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+}
+
+.tutor-destination-note ion-icon {
+  color: var(--orange-yellow-crayola);
+  font-size: 16px;
+}
+
+.tutor-status-card {
+  cursor: default;
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.tutor-status-icon.success {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsla(142, 70%, 45%, 0.14);
+  color: hsl(142, 70%, 58%);
+  font-size: 32px;
+}
+
+.tutor-status-title {
+  color: var(--white-2);
+}
+
+.tutor-status-text {
+  color: var(--light-gray);
+  font-size: var(--fs-6);
+  max-width: 540px;
+  line-height: 1.6;
+}
+
+.tutor-email-highlight {
+  color: var(--orange-yellow-crayola);
+  font-weight: var(--fw-500);
+}
+
+.tutor-status-actions {
+  margin-top: 6px;
+}
+
+.tutor-fallback-banner {
+  cursor: default;
+  padding-top: 20px;
+  border-left: 3px solid var(--orange-yellow-crayola);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+  .tutor-fallback-banner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.tutor-fallback-copy h4 {
+  color: var(--orange-yellow-crayola);
+  margin-bottom: 4px;
+}
+
+.tutor-fallback-copy p {
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  line-height: 1.55;
+}
+
+/* Light theme overrides for Tutor Portal */
+[data-theme='light'] .tutor-session-pill {
+  background: hsl(220, 20%, 96%);
+  border-color: hsl(220, 16%, 84%);
+}
+
+[data-theme='light'] .tutor-logout-btn {
+  background: hsl(220, 16%, 90%);
+  color: hsl(220, 20%, 28%);
+}
+
+[data-theme='light'] .tutor-input {
+  background: hsl(0, 0%, 100%);
+  border-color: hsl(220, 16%, 82%);
+  color: hsl(220, 25%, 14%);
+}
+
+[data-theme='light'] .tutor-rating-block {
+  background: hsl(220, 20%, 97%);
+  border-color: hsl(220, 16%, 86%);
+}
+
+[data-theme='light'] .tutor-rating-btn {
+  background: hsl(0, 0%, 100%);
+  border-color: hsl(220, 16%, 84%);
+  color: hsl(220, 20%, 28%);
+}
+
+[data-theme='light'] .tutor-rating-btn.active {
+  background: var(--text-gradient-yellow);
+  color: hsl(0, 0%, 100%);
+}
+
+[data-theme='light'] .tutor-status-icon.success {
+  background: hsla(142, 70%, 42%, 0.14);
+  color: hsl(142, 65%, 34%);
+}
+
+[data-theme='light'] .tutor-setup-notice {
+  background: hsla(38, 90%, 45%, 0.08);
+  color: hsl(220, 20%, 24%);
+}

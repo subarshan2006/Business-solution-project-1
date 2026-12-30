@@ -19,6 +19,16 @@ function Footer({ className = 'site-footer' }) {
           ))}
         </ul>
       </nav>
+      <div className="footer-actions">
+        <Link
+          to="/tutor-portal"
+          className="footer-tutor-login-btn"
+          onClick={() => window.scrollTo(0, 0)}
+        >
+          <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <span>Tutor Login</span>
+        </Link>
+      </div>
       <p className="footer-copyright">
         © 2026 Nxt Step Tutoring (Kavitha JR — Online Math Tutor). All rights reserved.
       </p>

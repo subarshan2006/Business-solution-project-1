@@ -10,6 +10,7 @@ import Contact from './components/Contact'
 import ThemeToggle from './components/ThemeToggle'
 import NotesPage from './components/NotesPage'
 import LegalPage from './components/LegalPage'
+import TutorPortal from './components/TutorPortal'
 import { POLICY_LINKS } from './data/policies'
 
 function Layout({ activePage, setActivePage, children }) {
@@ -50,6 +51,16 @@ function App() {
         <Route path="/studentrecords" element={
           <Layout activePage="notes" setActivePage={() => {}}>
             <NotesPage />
+          </Layout>
+        } />
+        <Route path="/tutor-portal" element={
+          <Layout activePage="tutor" setActivePage={() => {}}>
+            <TutorPortal />
+          </Layout>
+        } />
+        <Route path="/tutor-login" element={
+          <Layout activePage="tutor" setActivePage={() => {}}>
+            <TutorPortal />
           </Layout>
         } />
         {POLICY_LINKS.map((item) => {
