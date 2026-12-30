@@ -15,7 +15,7 @@ export const POLICY_META = {
   whatsappDisplay: '+91 86109 33559',
   whatsappUrl: 'https://wa.me/918610933559',
   effectiveDate: 'December 25, 2026',
-  lastUpdated: 'December 25, 2026',
+  lastUpdated: 'December 30, 2026',
 }
 
 export const POLICIES = {
@@ -89,7 +89,20 @@ export const POLICIES = {
         ],
       },
       {
-        heading: '6. LinkedIn API Integration & Embedded LinkedIn Posts',
+        heading: '6. Google OAuth Connection & Google API Services',
+        paragraphs: [
+          'Where Nxt Step Tutoring offers or uses a Google OAuth 2.0 connection (for example, to authenticate authorized users or connect approved Google services such as Google Docs, Google Drive, Google Forms, Google Calendar, Google Meet, or Gmail workflows for tutoring operations), our access to and use of Google user data is strictly governed by this section and the Google API Services User Data Policy (https://developers.google.com/terms/api-data-user-data-policy), including its Limited Use requirements.',
+        ],
+        bullets: [
+          'Google Data Accessed: Limited strictly to the specific OAuth scopes explicitly approved by you on the Google consent screen—such as basic account identity (name, email address, and profile identifier) and only the authorized Google Workspace resources (e.g., designated student record documents, scheduling/calendar events, or tutoring communications) required for the connected feature.',
+          'Purpose & Limited Use Commitment: Google user data is used exclusively to provide or improve user-facing tutoring and scheduling functionality (such as verifying authorized access, syncing or displaying authorized student records, coordinating classes, and sending requested tutoring updates). We do not use Google user data for targeted advertising, marketing profiling, selling or transferring data to data brokers, or training generalized artificial intelligence or machine learning models.',
+          'No Unauthorized Human Access or Sharing: We do not share Google user data with third parties except as strictly necessary to provide the connected feature, comply with applicable law, or protect against security/abuse incidents. Human access to Google user data is prohibited unless you grant explicit affirmative consent, it is necessary for security or abuse investigation, or it is required by law.',
+          'Storage & Security: Any OAuth tokens (access or refresh tokens) and authorized Google metadata stored by our systems are transmitted over encrypted HTTPS/TLS connections and protected with strict administrative access controls. Data is retained only while the Google OAuth connection remains active or as needed to deliver the requested tutoring service.',
+          'Revoking Google OAuth Access & Data Deletion: You may disconnect the Google OAuth integration and revoke permissions at any time through your Google Account security settings (https://myaccount.google.com/permissions) or by emailing kavitha.nextsteptutoring@gmail.com. Upon revocation or a verified deletion request, stored OAuth tokens and any cached Google user data are promptly deleted.',
+        ],
+      },
+      {
+        heading: '7. LinkedIn API Integration & Embedded LinkedIn Posts',
         paragraphs: [
           'Where Nxt Step Tutoring integrates the LinkedIn API or embeds official LinkedIn posts to display public Company Page updates on https://nxtsteptutoring.com, we adhere to applicable LinkedIn API Terms of Use and the following principles:',
         ],
@@ -108,14 +121,14 @@ export const POLICIES = {
         },
       },
       {
-        heading: '7. Children’s Privacy & Parental Consent',
+        heading: '8. Children’s Privacy & Parental Consent',
         paragraphs: [
           'Because Nxt Step Tutoring provides online mathematics tutoring to elementary, middle, and high school students (including minors under 18), enrollment, scheduling, and billing communications are conducted with parents or legal guardians.',
           'In accordance with Section 9 of the DPDP Act, 2023 and its phased implementation rules, we require verifiable consent from a parent or lawful guardian before collecting or processing personal data of a child. We do not undertake tracking, behavioral monitoring, or targeted advertising directed at children.',
         ],
       },
       {
-        heading: '8. Your Privacy Rights & Data Requests',
+        heading: '9. Your Privacy Rights & Data Requests',
         paragraphs: [
           'Under the DPDP Act, 2023 (and applicable consumer protection principles), parents/guardians and eligible users ("Data Principals") have the right to:',
         ],
@@ -128,9 +141,9 @@ export const POLICIES = {
         ],
       },
       {
-        heading: '9. Policy Updates & Contact Information',
+        heading: '10. Policy Updates & Contact Information',
         paragraphs: [
-          'We may update this Privacy Policy from time to time to reflect changes in our tutoring practices, third-party integrations (such as LinkedIn API activation), or phased notifications under Indian law. The "Last Updated" date at the top of this page indicates the latest revision.',
+          'We may update this Privacy Policy from time to time to reflect changes in our tutoring practices, third-party integrations (such as Google OAuth or LinkedIn API activation), or phased notifications under Indian law. The "Last Updated" date at the top of this page indicates the latest revision.',
           'To submit any privacy enquiry, consent withdrawal, or data access/correction/deletion request, email kavitha.nextsteptutoring@gmail.com or review our Grievance and Contact Policy.',
         ],
       },
@@ -206,16 +219,29 @@ export const POLICIES = {
         ],
       },
       {
-        heading: '8. Third-Party Links & Partner Recommendations',
+        heading: '8. Google OAuth Connection & Connected Google Services',
+        paragraphs: [
+          'If you connect or authenticate a Google account with Nxt Step Tutoring via Google OAuth 2.0, the following terms apply in addition to the rest of these Terms and Conditions:',
+        ],
+        bullets: [
+          'Explicit Consent & Scope Authorization: You authorize Nxt Step Tutoring to access only the specific Google account permissions (OAuth scopes) displayed on the Google consent screen at the time you connect your account. You represent that you are authorized to grant such access (including parental/guardian consent for minors and organization approval if using a managed Google Workspace account).',
+          'Permitted Use & Google Limited Use Compliance: Access to Google data is used solely to support authorized tutoring workflows—such as authentication, student record synchronization, session scheduling, or tutoring communications—and strictly complies with our Privacy Policy and the Google API Services User Data Policy (Limited Use requirements).',
+          'Prohibited Conduct: You must not misuse the Google OAuth connection, attempt to access another student’s or family’s records, circumvent security or API rate limits, or use connected Google services for unlawful, abusive, or unauthorized automated activities.',
+          'Independent Service & Google Terms: Nxt Step Tutoring is independent of Google LLC. Your use of Google services remains subject to Google’s Terms of Service and Privacy Policy, and Nxt Step Tutoring is not responsible for Google outages, API changes, or Google Workspace policy restrictions.',
+          'Disconnection & Termination: You may revoke Google OAuth access at any time via your Google Account permissions (https://myaccount.google.com/permissions) or by emailing kavitha.nextsteptutoring@gmail.com. We may suspend or terminate a Google OAuth connection immediately if we detect misuse, security risks, or non-compliance with these Terms.',
+        ],
+      },
+      {
+        heading: '9. Third-Party Links & Partner Recommendations',
         paragraphs: [
           'Our Website includes links to third-party platforms (such as Google Forms, Google Docs, WhatsApp, and our recommended Life Sciences partner, Jivanaut Test Prep). Nxt Step Tutoring is not responsible for the content, availability, services, or privacy practices of external websites.',
         ],
       },
       {
-        heading: '9. Limitation of Liability & Disclaimer',
+        heading: '10. Limitation of Liability & Disclaimer',
         paragraphs: [
           'While Nxt Step Tutoring is dedicated to building strong mathematical understanding and confidence, specific academic grades or standardized exam scores depend on multiple factors, including student effort and school assessment criteria, and cannot be legally guaranteed.',
-          'To the maximum extent permitted by applicable Indian law, Nxt Step Tutoring shall not be liable for indirect or consequential damages, or for session disruptions caused by third-party video conferencing outages, internet failures, or events beyond reasonable control.',
+          'To the maximum extent permitted by applicable Indian law, Nxt Step Tutoring shall not be liable for indirect or consequential damages, or for session disruptions caused by third-party video conferencing outages, third-party API/OAuth service disruptions, internet failures, or events beyond reasonable control.',
         ],
       },
     ],
@@ -460,6 +486,7 @@ export const POLICIES = {
           'Request access to a summary of personal data held about you or your child.',
           'Request correction or updating of inaccurate contact or student information.',
           'Withdraw consent for future processing or request erasure/deletion of personal data and student record documents.',
+          'Request revocation of a Google OAuth connection and deletion of any stored OAuth tokens or cached Google user data.',
           'Request deletion of any cached LinkedIn data or revocation of LinkedIn API consent (where applicable).',
         ],
         paragraphsAfter: [
