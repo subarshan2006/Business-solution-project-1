@@ -6,9 +6,7 @@ const OAUTH_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo'
 const CLASSROOM_API_BASE = 'https://classroom.googleapis.com/v1'
 const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3'
 const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3'
-const GMAIL_API_BASE = 'https://gmail.googleapis.com/gmail/v1'
 const DRIVE_FOLDER_NAME = 'Nxt Step Tutoring - Session PDFs'
-const MAX_INLINE_EMAIL_PDF_BYTES = 8 * 1024 * 1024 // 8 MB safe limit for JSON raw payload
 
 export function loadSavedClassroomToken() {
   try {
@@ -159,29 +157,6 @@ export async function fetchGoogleClassrooms(accessToken) {
   }
 
   return courses
-}
-
-/**
- * Fetch enrolled students (name & email if available) for quick-pick suggestions in a classroom.
- * Gracefully returns [] if roster/email permissions are restricted.
- */
-export async function fetchCourseRosterEmails(accessToken, courseId) {
-  try {
-    const data = await googleFetchJson(
-      `${CLASSROOM_API_BASE}/courses/${encodeURIComponent(courseId)}/students?pageSize=100`,
-      accessToken
-    )
-    const students = Array.isArray(data.students) ? data.students : []
-    return students
-      .map((student) => ({
-        userId: student.userId,
-        name: student.profile?.name?.fullName || '',
-        email: student.profile?.emailAddress || '',
-      }))
-      .filter((entry) => entry.email)
-  } catch {
-    return []
-  }
 }
 
 async function getOrCreateSessionFolderId(accessToken) {
@@ -358,150 +333,46 @@ export function parseRecipientEmails(rawEmail) {
   }
 }
 
-function escapeHtml(text) {
-  return String(text || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function bytesToBase64(bytes) {
-  const chunkSize = 0x8000
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize))
-  }
-  return window.btoa(binary)
-}
-
-function utf8ToBase64(str) {
-  const bytes = new TextEncoder().encode(str)
-  return bytesToBase64(bytes)
-}
-
-function encodeBase64Url(str) {
-  return utf8ToBase64(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-function encodeMimeHeaderUtf8(value) {
-  if (/^[\x20-\x7E]*$/.test(value)) return value
-  return `=?UTF-8?B?${utf8ToBase64(value)}?=`
-}
-
-function chunkBase64Lines(base64) {
-  return base64.replace(/(.{76})/g, '$1\r\n')
-}
-
-async function blobToBase64(blob) {
-  const buffer = await blob.arrayBuffer()
-  return bytesToBase64(new Uint8Array(buffer))
-}
-
 /**
- * Send a session update email via the authenticated admin's Gmail account,
- * attaching the PDF directly when <= 8 MB and linking the Drive PDF when available.
+ * Build a mailto: URL pre-filled with the session update details and optional Drive PDF link.
  */
-export async function sendEmailViaGmail(
-  accessToken,
-  {
-    fromEmail,
-    toEmail,
-    courseName,
-    sessionNo,
-    sessionTopics,
-    remarks,
-    pdfBlob,
-    pdfFileName,
-    driveWebViewLink,
-  }
-) {
-  const { emails, isValid } = parseRecipientEmails(toEmail)
-  if (!isValid) {
-    throw new GoogleApiError('Please provide a valid recipient email address.', 400)
-  }
+export function buildSessionMailtoHref({
+  toEmail,
+  courseName,
+  sessionNo,
+  sessionTopics,
+  remarks,
+  pdfFileName,
+  driveWebViewLink,
+}) {
+  const { emails } = parseRecipientEmails(toEmail)
+  const recipientList = emails.join(',')
+  const subject = `Session #${String(sessionNo || '').trim()} Update${courseName ? ` — ${courseName}` : ''}`
 
-  const subject = `Session #${String(sessionNo).trim()} Update — ${courseName || 'Google Classroom'}`
-  const safeTopics = escapeHtml(sessionTopics).replace(/\n/g, '<br />')
-  const safeRemarks = escapeHtml(remarks).replace(/\n/g, '<br />')
-  const attachInline = Boolean(pdfBlob && pdfBlob.size <= MAX_INLINE_EMAIL_PDF_BYTES)
-
-  const htmlBody = `
-    <div style="font-family: Arial, Helvetica, sans-serif; color: #1f2937; max-width: 640px; line-height: 1.6;">
-      <h2 style="margin: 0 0 8px; color: #111827;">Session #${escapeHtml(sessionNo)} Update</h2>
-      <p style="margin: 0 0 16px; color: #4b5563;"><strong>Classroom:</strong> ${escapeHtml(courseName)}</p>
-      <div style="padding: 14px 16px; background: #f9fafb; border-left: 4px solid #f59e0b; border-radius: 6px; margin-bottom: 14px;">
-        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #6b7280; margin-bottom: 6px;">Session Topics</div>
-        <div>${safeTopics}</div>
-      </div>
-      ${
-        safeRemarks
-          ? `<div style="padding: 14px 16px; background: #f9fafb; border-left: 4px solid #6b7280; border-radius: 6px; margin-bottom: 14px;">
-              <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #6b7280; margin-bottom: 6px;">Remarks</div>
-              <div>${safeRemarks}</div>
-            </div>`
-          : ''
-      }
-      ${
-        driveWebViewLink
-          ? `<p style="margin: 12px 0;"><strong>Session PDF:</strong> <a href="${escapeHtml(driveWebViewLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pdfFileName || 'Open PDF in Google Drive')}</a></p>`
-          : pdfFileName && !attachInline
-            ? `<p style="margin: 12px 0; color: #6b7280;"><em>Attached file (${escapeHtml(pdfFileName)}) exceeded 8 MB inline attachment limit.</em></p>`
-            : ''
-      }
-      <p style="margin-top: 20px; font-size: 13px; color: #6b7280;">Sent via Nxt Step Tutoring Portal</p>
-    </div>
-  `.trim()
-
-  const boundary = `nxtstep_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-  const headers = [
-    `From: ${fromEmail}`,
-    `To: ${emails.join(', ')}`,
-    `Subject: ${encodeMimeHeaderUtf8(subject)}`,
-    'MIME-Version: 1.0',
+  const lines = [
+    `Classroom: ${courseName || 'Google Classroom'}`,
+    `Session No: ${String(sessionNo || '').trim()}`,
+    '',
+    'Session Topics:',
+    String(sessionTopics || '').trim(),
   ]
 
-  let rawMessage = ''
-
-  if (attachInline) {
-    const safeFileName = String(pdfFileName || 'session-update.pdf').replace(/["\r\n]/g, '')
-    const pdfBase64 = chunkBase64Lines(await blobToBase64(pdfBlob))
-    const htmlBase64 = chunkBase64Lines(utf8ToBase64(htmlBody))
-
-    rawMessage = [
-      ...headers,
-      `Content-Type: multipart/mixed; boundary="${boundary}"`,
-      '',
-      `--${boundary}`,
-      'Content-Type: text/html; charset="UTF-8"',
-      'Content-Transfer-Encoding: base64',
-      '',
-      htmlBase64,
-      '',
-      `--${boundary}`,
-      `Content-Type: application/pdf; name="${safeFileName}"`,
-      'Content-Transfer-Encoding: base64',
-      `Content-Disposition: attachment; filename="${safeFileName}"`,
-      '',
-      pdfBase64,
-      '',
-      `--${boundary}--`,
-    ].join('\r\n')
-  } else {
-    const htmlBase64 = chunkBase64Lines(utf8ToBase64(htmlBody))
-    rawMessage = [
-      ...headers,
-      'Content-Type: text/html; charset="UTF-8"',
-      'Content-Transfer-Encoding: base64',
-      '',
-      htmlBase64,
-    ].join('\r\n')
+  const trimmedRemarks = String(remarks || '').trim()
+  if (trimmedRemarks) {
+    lines.push('', 'Remarks:', trimmedRemarks)
   }
 
-  return googleFetchJson(`${GMAIL_API_BASE}/users/me/messages/send`, accessToken, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ raw: encodeBase64Url(rawMessage) }),
-  })
+  if (driveWebViewLink) {
+    lines.push(
+      '',
+      `Session PDF${pdfFileName ? ` (${pdfFileName})` : ''}:`,
+      driveWebViewLink
+    )
+  } else if (pdfFileName) {
+    lines.push('', `Attached PDF in Classroom: ${pdfFileName}`)
+  }
+
+  lines.push('', '— Nxt Step Tutoring')
+
+  return `mailto:${recipientList}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
 }

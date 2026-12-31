@@ -16,10 +16,9 @@ import {
   saveClassroomToken,
   clearStoredClassroomToken,
   fetchGoogleClassrooms,
-  fetchCourseRosterEmails,
   uploadPdfToDrive,
   createClassroomAnnouncement,
-  sendEmailViaGmail,
+  buildSessionMailtoHref,
   parseRecipientEmails,
   GoogleApiError,
 } from '../services/googleClassroomApi'
@@ -81,7 +80,6 @@ function ClassroomUpdatesPanel({ tutorSession }) {
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [form, setForm] = useState(createEmptyUpdateForm)
   const [courseUpdates, setCourseUpdates] = useState([])
-  const [rosterEmails, setRosterEmails] = useState([])
   const [isLoadingCourseDetails, setIsLoadingCourseDetails] = useState(false)
 
   const [formError, setFormError] = useState('')
@@ -219,10 +217,9 @@ function ClassroomUpdatesPanel({ tutorSession }) {
     setIsLoadingCourseDetails(true)
 
     try {
-      const [draft, history, students] = await Promise.all([
+      const [draft, history] = await Promise.all([
         getClassroomDraft(course.id),
         getClassroomUpdates(course.id),
-        accessToken ? fetchCourseRosterEmails(accessToken, course.id) : Promise.resolve([]),
       ])
 
       if (draft) {
@@ -242,7 +239,6 @@ function ClassroomUpdatesPanel({ tutorSession }) {
       }
 
       setCourseUpdates(history)
-      setRosterEmails(students)
     } finally {
       setIsLoadingCourseDetails(false)
     }
@@ -294,20 +290,6 @@ function ClassroomUpdatesPanel({ tutorSession }) {
     }))
     if (fileInputRef.current) fileInputRef.current.value = ''
     setStatusNotice(null)
-  }
-
-  const handleAddSuggestedEmail = (emailAddress) => {
-    setForm((prev) => {
-      const existing = parseRecipientEmails(prev.email).emails
-      if (existing.some((item) => item.toLowerCase() === emailAddress.toLowerCase())) {
-        return prev
-      }
-      return {
-        ...prev,
-        email: existing.length > 0 ? `${existing.join(', ')}, ${emailAddress}` : emailAddress,
-      }
-    })
-    setFormError('')
   }
 
   const handleSaveMessage = async () => {
@@ -458,39 +440,17 @@ function ClassroomUpdatesPanel({ tutorSession }) {
       }
     }
 
-    let emailStatus = existingRecord?.emailStatus === 'sent' ? 'sent' : 'pending'
-    let emailError = ''
+    const mailtoHref = buildSessionMailtoHref({
+      toEmail: payload.email,
+      courseName: payload.courseName,
+      sessionNo: payload.sessionNo,
+      sessionTopics: payload.sessionTopics,
+      remarks: payload.remarks,
+      pdfFileName: payload.pdfFileName,
+      driveWebViewLink,
+    })
 
-    if (emailStatus !== 'sent') {
-      try {
-        await sendEmailViaGmail(accessToken, {
-          fromEmail: tutorSession.email,
-          toEmail: payload.email,
-          courseName: payload.courseName,
-          sessionNo: payload.sessionNo,
-          sessionTopics: payload.sessionTopics,
-          remarks: payload.remarks,
-          pdfBlob: payload.pdfBlob,
-          pdfFileName: payload.pdfFileName,
-          driveWebViewLink,
-        })
-        emailStatus = 'sent'
-      } catch (err) {
-        if (err instanceof GoogleApiError && err.status === 401) {
-          handleUnauthorized()
-          throw err
-        }
-        emailStatus = 'failed'
-        emailError = err?.message || 'Email sending failed.'
-      }
-    }
-
-    const overallStatus =
-      classroomStatus === 'sent' && emailStatus === 'sent'
-        ? 'sent'
-        : classroomStatus === 'sent' || emailStatus === 'sent'
-          ? 'partial'
-          : 'saved'
+    const emailStatus = classroomStatus === 'sent' ? 'sent' : existingRecord?.emailStatus || 'pending'
 
     const savedRecord = await saveClassroomUpdate({
       ...existingRecord,
@@ -511,12 +471,12 @@ function ClassroomUpdatesPanel({ tutorSession }) {
       classroomError,
       classroomAnnouncementId,
       emailStatus,
-      emailError,
-      status: overallStatus,
+      emailError: '',
+      status: classroomStatus === 'sent' ? 'sent' : 'saved',
       submittedAt: new Date().toISOString(),
     })
 
-    return savedRecord
+    return { savedRecord, mailtoHref }
   }
 
   const handleSubmitUpdate = async (event) => {
@@ -550,7 +510,7 @@ function ClassroomUpdatesPanel({ tutorSession }) {
     setStatusNotice(null)
 
     try {
-      const result = await executeDualDelivery({
+      const { savedRecord: result, mailtoHref } = await executeDualDelivery({
         courseId: selectedCourse.id,
         courseName: selectedCourse.name,
         editingUpdateId: form.editingUpdateId,
@@ -564,26 +524,21 @@ function ClassroomUpdatesPanel({ tutorSession }) {
         pdfBlob: form.pdfBlob,
       })
 
-      if (result.status === 'sent') {
+      if (result.classroomStatus === 'sent') {
         await deleteClassroomDraft(selectedCourse.id)
         setForm(createEmptyUpdateForm())
         if (fileInputRef.current) fileInputRef.current.value = ''
         setStatusNotice({
           type: 'sent',
-          title: 'Sent to Google Classroom & Email',
-          message: `Session #${result.sessionNo} was posted as a classroom announcement in "${selectedCourse.name}" and emailed to ${result.email}.`,
-        })
-      } else if (result.status === 'partial') {
-        setStatusNotice({
-          type: 'partial',
-          title: 'Partially sent',
-          message: `Classroom: ${result.classroomStatus} ${result.classroomError ? `(${result.classroomError})` : ''} | Email: ${result.emailStatus} ${result.emailError ? `(${result.emailError})` : ''}. You can retry from the saved entry below.`,
+          title: 'Announcement Posted & Email Opened',
+          message: `Session #${result.sessionNo} was posted to "${selectedCourse.name}" and your email app has been opened for ${result.email}.`,
+          mailtoHref,
         })
       } else {
         setStatusNotice({
           type: 'error',
-          title: 'Delivery failed',
-          message: `${result.classroomError || ''} ${result.emailError || ''}`.trim(),
+          title: 'Classroom announcement failed',
+          message: result.classroomError || 'Could not post to Google Classroom.',
         })
       }
 
@@ -592,6 +547,10 @@ function ClassroomUpdatesPanel({ tutorSession }) {
         refreshOverviewMetadata(),
       ])
       setCourseUpdates(history)
+
+      if (result.classroomStatus === 'sent') {
+        window.location.href = mailtoHref
+      }
     } catch (err) {
       setFormError(err?.message || 'Failed to submit session update.')
     } finally {
@@ -639,7 +598,7 @@ function ClassroomUpdatesPanel({ tutorSession }) {
     setRetryingId(record.id)
     setFormError('')
     try {
-      const updated = await executeDualDelivery(
+      const { savedRecord: updated, mailtoHref } = await executeDualDelivery(
         {
           courseId: selectedCourse.id,
           courseName: selectedCourse.name,
@@ -660,16 +619,18 @@ function ClassroomUpdatesPanel({ tutorSession }) {
         refreshOverviewMetadata(),
       ])
       setCourseUpdates(history)
-      if (updated.status === 'sent') {
+      if (updated.classroomStatus === 'sent') {
         if (form.editingUpdateId === updated.id) {
           await deleteClassroomDraft(selectedCourse.id)
           setForm(createEmptyUpdateForm())
         }
         setStatusNotice({
           type: 'sent',
-          title: 'Sent to Google Classroom & Email',
-          message: `Session #${updated.sessionNo} is now delivered to both Google Classroom and ${updated.email}.`,
+          title: 'Announcement Posted & Email Opened',
+          message: `Session #${updated.sessionNo} was posted to Google Classroom and your email app has been opened for ${updated.email}.`,
+          mailtoHref,
         })
+        window.location.href = mailtoHref
       }
     } catch (err) {
       setFormError(err?.message || 'Retry failed.')
@@ -719,8 +680,8 @@ function ClassroomUpdatesPanel({ tutorSession }) {
             </div>
             <p className="tutor-section-desc" style={{ marginBottom: 0 }}>
               {accessToken
-                ? `Showing active Google Classrooms for ${tutorSession.email}. Announcements and emails with PDFs are sent directly through your Google account.`
-                : 'Grant access to your Google Classrooms, Drive (for PDF uploads), and Gmail (to email session updates directly to students or parents).'}
+                ? `Showing active Google Classrooms for ${tutorSession.email}. Announcements and PDFs post automatically to Classroom, then open your email app pre-filled.`
+                : 'Grant access to your Google Classrooms and Google Drive (for PDF uploads). Announcements post automatically and open your email app with the details.'}
             </p>
           </div>
 
@@ -908,7 +869,12 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                 aria-hidden="true"
               ></ion-icon>
               <div>
-                <strong>{statusNotice.title}:</strong> {statusNotice.message}
+                <strong>{statusNotice.title}:</strong> {statusNotice.message}{' '}
+                {statusNotice.mailtoHref && (
+                  <a href={statusNotice.mailtoHref} className="tutor-text-btn">
+                    Open Email App again
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -978,22 +944,6 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                       onChange={(e) => updateFormField('email', e.target.value)}
                       required
                     />
-                    {rosterEmails.length > 0 && (
-                      <div className="classroom-roster-chips">
-                        <span className="tutor-field-hint">Classroom students:</span>
-                        {rosterEmails.map((student) => (
-                          <button
-                            key={student.userId || student.email}
-                            type="button"
-                            className="classroom-roster-chip"
-                            onClick={() => handleAddSuggestedEmail(student.email)}
-                            title={student.name || student.email}
-                          >
-                            + {student.name ? `${student.name} (${student.email})` : student.email}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -1014,7 +964,7 @@ function ClassroomUpdatesPanel({ tutorSession }) {
 
                 <div className="tutor-field" style={{ marginTop: 16 }}>
                   <label htmlFor="classroom-pdf-upload" className="tutor-field-label">
-                    PDF Upload <span className="tutor-optional-tag">(attached to announcement & email)</span>
+                    PDF Upload <span className="tutor-optional-tag">(attached to announcement &amp; linked in email)</span>
                   </label>
                   <div className="classroom-pdf-box">
                     <input
@@ -1115,8 +1065,8 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                     <ion-icon name="send-outline" aria-hidden="true"></ion-icon>
                     <span>
                       {isSubmitting
-                        ? 'Posting & Sending...'
-                        : 'Submit to Classroom & Email'}
+                        ? 'Posting Announcement...'
+                        : 'Submit & Open Email'}
                     </span>
                   </button>
                 </div>
@@ -1170,7 +1120,7 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                                     : 'draft'
                               }`}
                             >
-                              Email: {item.emailStatus === 'sent' ? 'Sent' : item.emailStatus === 'failed' ? 'Failed' : 'Saved'}
+                              Email: {item.emailStatus === 'sent' ? 'Prepared' : item.emailStatus === 'failed' ? 'Failed' : 'Saved'}
                             </span>
                           </div>
                         </div>
@@ -1243,6 +1193,24 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                             <span>Load into Form</span>
                           </button>
 
+                          {item.email && (
+                            <a
+                              href={buildSessionMailtoHref({
+                                toEmail: item.email,
+                                courseName: item.courseName || selectedCourse.name,
+                                sessionNo: item.sessionNo,
+                                sessionTopics: item.sessionTopics,
+                                remarks: item.remarks,
+                                pdfFileName: item.pdfFileName,
+                                driveWebViewLink: item.driveWebViewLink,
+                              })}
+                              className="tutor-secondary-btn small"
+                            >
+                              <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+                              <span>Open Email App</span>
+                            </a>
+                          )}
+
                           {item.status !== 'sent' && (
                             <button
                               type="button"
@@ -1253,10 +1221,8 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                               <ion-icon name="send-outline" aria-hidden="true"></ion-icon>
                               <span>
                                 {retryingId === item.id
-                                  ? 'Sending...'
-                                  : item.status === 'partial'
-                                    ? 'Retry Failed Delivery'
-                                    : 'Submit & Send'}
+                                  ? 'Posting...'
+                                  : 'Submit & Open Email'}
                               </span>
                             </button>
                           )}

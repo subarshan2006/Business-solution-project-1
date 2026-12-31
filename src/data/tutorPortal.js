@@ -14,14 +14,11 @@ export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
   '918213413383-3oln25knj98sk8adgelhj6rcr6n66fgj.apps.googleusercontent.com'
 
-// Google OAuth 2.0 scopes requested when the admin connects Google Classroom.
+// Google OAuth 2.0 scopes requested when the admin connects Google Classroom (all non-sensitive).
 export const GOOGLE_CLASSROOM_SCOPES = [
   'https://www.googleapis.com/auth/classroom.courses.readonly',
   'https://www.googleapis.com/auth/classroom.announcements',
-  'https://www.googleapis.com/auth/classroom.rosters.readonly',
-  'https://www.googleapis.com/auth/classroom.profile.emails',
   'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/gmail.send',
 ]
 
 // Scopes for one-step Admin Login + Google Classroom connection.
