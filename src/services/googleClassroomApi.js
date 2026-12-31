@@ -333,10 +333,8 @@ export function parseRecipientEmails(rawEmail) {
   }
 }
 
-/**
- * Build a mailto: URL pre-filled with the session update details and optional Drive PDF link.
- */
-export function buildSessionMailtoHref({
+function buildSessionEmailContent({
+  fromEmail,
   toEmail,
   courseName,
   sessionNo,
@@ -347,7 +345,7 @@ export function buildSessionMailtoHref({
 }) {
   const { emails } = parseRecipientEmails(toEmail)
   const recipientList = emails.join(',')
-  const subject = `Session #${String(sessionNo || '').trim()} Update${courseName ? ` — ${courseName}` : ''}`
+  const subject = `Session #${String(sessionNo || '').trim()} Update${courseName ? ` - ${courseName}` : ''}`
 
   const lines = [
     `Classroom: ${courseName || 'Google Classroom'}`,
@@ -372,7 +370,32 @@ export function buildSessionMailtoHref({
     lines.push('', `Attached PDF in Classroom: ${pdfFileName}`)
   }
 
-  lines.push('', '— Nxt Step Tutoring')
+  lines.push('', `-- Nxt Step Tutoring${fromEmail ? ` (${fromEmail})` : ''}`)
 
-  return `mailto:${recipientList}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
+  return {
+    recipientList,
+    subject,
+    body: lines.join('\n'),
+  }
+}
+
+/**
+ * Build a lightweight Gmail Web standalone compose URL (tf=1) with From = admin, To = form email.
+ * Uses encodeURIComponent (%20 spaces) and caps body length to avoid browser/Gmail URL limits.
+ */
+export function buildGmailComposeHref(params) {
+  const { recipientList, subject, body } = buildSessionEmailContent(params)
+  const safeBody = body.length > 1200 ? `${body.slice(0, 1180)}...` : body
+  const parts = [
+    'view=cm',
+    'fs=1',
+    'tf=1',
+    `to=${encodeURIComponent(recipientList)}`,
+    `su=${encodeURIComponent(subject)}`,
+    `body=${encodeURIComponent(safeBody)}`,
+  ]
+  if (params.fromEmail) {
+    parts.push(`authuser=${encodeURIComponent(params.fromEmail)}`)
+  }
+  return `https://mail.google.com/mail/?${parts.join('&')}`
 }

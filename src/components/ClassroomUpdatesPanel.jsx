@@ -18,7 +18,7 @@ import {
   fetchGoogleClassrooms,
   uploadPdfToDrive,
   createClassroomAnnouncement,
-  buildSessionMailtoHref,
+  buildGmailComposeHref,
   parseRecipientEmails,
   GoogleApiError,
 } from '../services/googleClassroomApi'
@@ -87,8 +87,12 @@ function ClassroomUpdatesPanel({ tutorSession }) {
   const [isSaving, setIsSaving] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [retryingId, setRetryingId] = useState('')
+  const [copiedNotice, setCopiedNotice] = useState(false)
+  const [gmailModal, setGmailModal] = useState(null)
+  const [gmailLaunchStarted, setGmailLaunchStarted] = useState(false)
 
   const fileInputRef = useRef(null)
+  const gmailOpenedAtRef = useRef(0)
   const accessToken = tokenInfo?.accessToken || ''
 
   const refreshOverviewMetadata = useCallback(async () => {
@@ -103,6 +107,40 @@ function ClassroomUpdatesPanel({ tutorSession }) {
   useEffect(() => {
     refreshOverviewMetadata()
   }, [refreshOverviewMetadata])
+
+  useEffect(() => {
+    if (!gmailModal) return
+
+    const closeIfReturnedFromGmail = () => {
+      if (
+        gmailOpenedAtRef.current > 0 &&
+        Date.now() - gmailOpenedAtRef.current >= 400 &&
+        document.visibilityState !== 'hidden'
+      ) {
+        gmailOpenedAtRef.current = 0
+        setGmailLaunchStarted(false)
+        setGmailModal(null)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        gmailOpenedAtRef.current = 0
+        setGmailLaunchStarted(false)
+        setGmailModal(null)
+      }
+    }
+
+    window.addEventListener('focus', closeIfReturnedFromGmail)
+    document.addEventListener('visibilitychange', closeIfReturnedFromGmail)
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('focus', closeIfReturnedFromGmail)
+      document.removeEventListener('visibilitychange', closeIfReturnedFromGmail)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [gmailModal])
 
   const handleUnauthorized = useCallback(() => {
     clearStoredClassroomToken()
@@ -440,7 +478,8 @@ function ClassroomUpdatesPanel({ tutorSession }) {
       }
     }
 
-    const mailtoHref = buildSessionMailtoHref({
+    const emailParams = {
+      fromEmail: tutorSession.email,
       toEmail: payload.email,
       courseName: payload.courseName,
       sessionNo: payload.sessionNo,
@@ -448,7 +487,20 @@ function ClassroomUpdatesPanel({ tutorSession }) {
       remarks: payload.remarks,
       pdfFileName: payload.pdfFileName,
       driveWebViewLink,
-    })
+    }
+    const gmailHref = buildGmailComposeHref(emailParams)
+    const emailCopyText = [
+      `To: ${payload.email}`,
+      `Subject: Session #${payload.sessionNo} Update${payload.courseName ? ` - ${payload.courseName}` : ''}`,
+      '',
+      `Classroom: ${payload.courseName}`,
+      `Session No: ${payload.sessionNo}`,
+      '',
+      'Session Topics:',
+      payload.sessionTopics,
+      ...(payload.remarks ? ['', 'Remarks:', payload.remarks] : []),
+      ...(driveWebViewLink ? ['', `Session PDF (${payload.pdfFileName || 'PDF'}): ${driveWebViewLink}`] : []),
+    ].join('\n')
 
     const emailStatus = classroomStatus === 'sent' ? 'sent' : existingRecord?.emailStatus || 'pending'
 
@@ -476,7 +528,7 @@ function ClassroomUpdatesPanel({ tutorSession }) {
       submittedAt: new Date().toISOString(),
     })
 
-    return { savedRecord, mailtoHref }
+    return { savedRecord, gmailHref, emailCopyText }
   }
 
   const handleSubmitUpdate = async (event) => {
@@ -508,21 +560,23 @@ function ClassroomUpdatesPanel({ tutorSession }) {
     setIsSubmitting(true)
     setFormError('')
     setStatusNotice(null)
+    setCopiedNotice(false)
 
     try {
-      const { savedRecord: result, mailtoHref } = await executeDualDelivery({
-        courseId: selectedCourse.id,
-        courseName: selectedCourse.name,
-        editingUpdateId: form.editingUpdateId,
-        sessionNo: form.sessionNo.trim(),
-        sessionTopics: form.sessionTopics.trim(),
-        remarks: form.remarks.trim(),
-        email: emailValidation.emails.join(', '),
-        pdfFileName: form.pdfFileName,
-        pdfFileSize: form.pdfFileSize,
-        pdfMimeType: form.pdfMimeType,
-        pdfBlob: form.pdfBlob,
-      })
+      const { savedRecord: result, gmailHref, emailCopyText } =
+        await executeDualDelivery({
+          courseId: selectedCourse.id,
+          courseName: selectedCourse.name,
+          editingUpdateId: form.editingUpdateId,
+          sessionNo: form.sessionNo.trim(),
+          sessionTopics: form.sessionTopics.trim(),
+          remarks: form.remarks.trim(),
+          email: emailValidation.emails.join(', '),
+          pdfFileName: form.pdfFileName,
+          pdfFileSize: form.pdfFileSize,
+          pdfMimeType: form.pdfMimeType,
+          pdfBlob: form.pdfBlob,
+        })
 
       if (result.classroomStatus === 'sent') {
         await deleteClassroomDraft(selectedCourse.id)
@@ -530,9 +584,20 @@ function ClassroomUpdatesPanel({ tutorSession }) {
         if (fileInputRef.current) fileInputRef.current.value = ''
         setStatusNotice({
           type: 'sent',
-          title: 'Announcement Posted & Email Opened',
-          message: `Session #${result.sessionNo} was posted to "${selectedCourse.name}" and your email app has been opened for ${result.email}.`,
-          mailtoHref,
+          title: 'Announcement Posted — Ready to Send Email',
+          message: `Session #${result.sessionNo} was posted to "${selectedCourse.name}".`,
+          gmailHref,
+          emailCopyText,
+        })
+        gmailOpenedAtRef.current = 0
+        setGmailLaunchStarted(false)
+        setGmailModal({
+          courseName: selectedCourse.name,
+          sessionNo: result.sessionNo,
+          fromEmail: tutorSession.email,
+          toEmail: result.email,
+          gmailHref,
+          emailCopyText,
         })
       } else {
         setStatusNotice({
@@ -547,10 +612,6 @@ function ClassroomUpdatesPanel({ tutorSession }) {
         refreshOverviewMetadata(),
       ])
       setCourseUpdates(history)
-
-      if (result.classroomStatus === 'sent') {
-        window.location.href = mailtoHref
-      }
     } catch (err) {
       setFormError(err?.message || 'Failed to submit session update.')
     } finally {
@@ -597,23 +658,25 @@ function ClassroomUpdatesPanel({ tutorSession }) {
 
     setRetryingId(record.id)
     setFormError('')
+    setCopiedNotice(false)
     try {
-      const { savedRecord: updated, mailtoHref } = await executeDualDelivery(
-        {
-          courseId: selectedCourse.id,
-          courseName: selectedCourse.name,
-          editingUpdateId: record.id,
-          sessionNo: record.sessionNo,
-          sessionTopics: record.sessionTopics,
-          remarks: record.remarks,
-          email: emailValidation.emails.join(', '),
-          pdfFileName: record.pdfFileName,
-          pdfFileSize: record.pdfFileSize,
-          pdfMimeType: record.pdfMimeType,
-          pdfBlob: record.pdfBlob,
-        },
-        record
-      )
+      const { savedRecord: updated, gmailHref, emailCopyText } =
+        await executeDualDelivery(
+          {
+            courseId: selectedCourse.id,
+            courseName: selectedCourse.name,
+            editingUpdateId: record.id,
+            sessionNo: record.sessionNo,
+            sessionTopics: record.sessionTopics,
+            remarks: record.remarks,
+            email: emailValidation.emails.join(', '),
+            pdfFileName: record.pdfFileName,
+            pdfFileSize: record.pdfFileSize,
+            pdfMimeType: record.pdfMimeType,
+            pdfBlob: record.pdfBlob,
+          },
+          record
+        )
       const [history] = await Promise.all([
         getClassroomUpdates(selectedCourse.id),
         refreshOverviewMetadata(),
@@ -626,11 +689,21 @@ function ClassroomUpdatesPanel({ tutorSession }) {
         }
         setStatusNotice({
           type: 'sent',
-          title: 'Announcement Posted & Email Opened',
-          message: `Session #${updated.sessionNo} was posted to Google Classroom and your email app has been opened for ${updated.email}.`,
-          mailtoHref,
+          title: 'Announcement Posted — Ready to Send Email',
+          message: `Session #${updated.sessionNo} was posted to Google Classroom.`,
+          gmailHref,
+          emailCopyText,
         })
-        window.location.href = mailtoHref
+        gmailOpenedAtRef.current = 0
+        setGmailLaunchStarted(false)
+        setGmailModal({
+          courseName: selectedCourse.name,
+          sessionNo: updated.sessionNo,
+          fromEmail: tutorSession.email,
+          toEmail: updated.email,
+          gmailHref,
+          emailCopyText,
+        })
       }
     } catch (err) {
       setFormError(err?.message || 'Retry failed.')
@@ -868,12 +941,41 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                 }
                 aria-hidden="true"
               ></ion-icon>
-              <div>
-                <strong>{statusNotice.title}:</strong> {statusNotice.message}{' '}
-                {statusNotice.mailtoHref && (
-                  <a href={statusNotice.mailtoHref} className="tutor-text-btn">
-                    Open Email App again
-                  </a>
+              <div style={{ width: '100%' }}>
+                <div>
+                  <strong>{statusNotice.title}:</strong> {statusNotice.message}
+                </div>
+                {(statusNotice.gmailHref || statusNotice.emailCopyText) && (
+                  <div className="classroom-notice-actions">
+                    {statusNotice.gmailHref && (
+                      <a
+                        href={statusNotice.gmailHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tutor-secondary-btn small accent"
+                      >
+                        <ion-icon name="logo-google" aria-hidden="true"></ion-icon>
+                        <span>Send in Gmail ({tutorSession.email})</span>
+                      </a>
+                    )}
+                    {statusNotice.emailCopyText && (
+                      <button
+                        type="button"
+                        className="tutor-secondary-btn small"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(statusNotice.emailCopyText)
+                            setCopiedNotice(true)
+                          } catch {
+                            setCopiedNotice(false)
+                          }
+                        }}
+                      >
+                        <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+                        <span>{copiedNotice ? 'Copied!' : 'Copy Email Text'}</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -933,7 +1035,7 @@ function ClassroomUpdatesPanel({ tutorSession }) {
 
                   <div className="tutor-field">
                     <label htmlFor="classroom-recipient-email" className="tutor-field-label">
-                      Email
+                      To Email
                     </label>
                     <input
                       id="classroom-recipient-email"
@@ -944,6 +1046,9 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                       onChange={(e) => updateFormField('email', e.target.value)}
                       required
                     />
+                    <span className="tutor-field-hint">
+                      From (Admin): {tutorSession.email}
+                    </span>
                   </div>
                 </div>
 
@@ -1134,8 +1239,11 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                           </div>
 
                           <div>
-                            <span className="classroom-detail-label">Recipient Email</span>
+                            <span className="classroom-detail-label">To Email</span>
                             <p className="classroom-detail-text">{item.email || '—'}</p>
+                            <span className="tutor-field-hint">
+                              From: {tutorSession.email}
+                            </span>
                           </div>
 
                           {item.remarks && (
@@ -1195,7 +1303,8 @@ function ClassroomUpdatesPanel({ tutorSession }) {
 
                           {item.email && (
                             <a
-                              href={buildSessionMailtoHref({
+                              href={buildGmailComposeHref({
+                                fromEmail: tutorSession.email,
                                 toEmail: item.email,
                                 courseName: item.courseName || selectedCourse.name,
                                 sessionNo: item.sessionNo,
@@ -1204,10 +1313,12 @@ function ClassroomUpdatesPanel({ tutorSession }) {
                                 pdfFileName: item.pdfFileName,
                                 driveWebViewLink: item.driveWebViewLink,
                               })}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="tutor-secondary-btn small"
                             >
-                              <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
-                              <span>Open Email App</span>
+                              <ion-icon name="logo-google" aria-hidden="true"></ion-icon>
+                              <span>Send in Gmail</span>
                             </a>
                           )}
 
@@ -1244,6 +1355,115 @@ function ClassroomUpdatesPanel({ tutorSession }) {
             </>
           )}
         </section>
+      )}
+
+      {gmailModal && (
+        <div
+          className="classroom-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="classroom-gmail-modal-title"
+          onClick={() => {
+            gmailOpenedAtRef.current = 0
+            setGmailLaunchStarted(false)
+            setGmailModal(null)
+          }}
+        >
+          <div
+            className="content-card classroom-modal-card"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="classroom-modal-header">
+              <div className="classroom-modal-icon" aria-hidden="true">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+              </div>
+              <button
+                type="button"
+                className="tutor-logout-btn"
+                aria-label="Close popup"
+                onClick={() => {
+                  gmailOpenedAtRef.current = 0
+                  setGmailLaunchStarted(false)
+                  setGmailModal(null)
+                }}
+              >
+                <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+              </button>
+            </div>
+
+            <h3 id="classroom-gmail-modal-title" className="h3 tutor-section-title">
+              Announcement Posted!
+            </h3>
+            <p className="tutor-section-desc" style={{ marginBottom: 0 }}>
+              Session #{gmailModal.sessionNo} has been posted to{' '}
+              <strong>{gmailModal.courseName}</strong>. Send the update email via Gmail below:
+            </p>
+
+            <div className="classroom-modal-meta">
+              <div>
+                <span className="classroom-detail-label">From</span>
+                <p className="classroom-detail-text">{gmailModal.fromEmail}</p>
+              </div>
+              <div>
+                <span className="classroom-detail-label">To</span>
+                <p className="classroom-detail-text">{gmailModal.toEmail}</p>
+              </div>
+            </div>
+
+            {gmailLaunchStarted && (
+              <p className="tutor-field-hint" style={{ margin: 0 }}>
+                Gmail opened in a new tab. After sending, return to this tab and this popup will
+                close automatically.
+              </p>
+            )}
+
+            <div className="classroom-modal-actions">
+              <a
+                href={gmailModal.gmailHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-cta-btn primary classroom-modal-send-btn"
+                onClick={() => {
+                  gmailOpenedAtRef.current = Date.now()
+                  setGmailLaunchStarted(true)
+                }}
+              >
+                <ion-icon name="logo-google" aria-hidden="true"></ion-icon>
+                <span>Send in Gmail ({gmailModal.fromEmail})</span>
+              </a>
+
+              <div className="classroom-modal-secondary-row">
+                <button
+                  type="button"
+                  className="tutor-secondary-btn small"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(gmailModal.emailCopyText)
+                      setCopiedNotice(true)
+                    } catch {
+                      setCopiedNotice(false)
+                    }
+                  }}
+                >
+                  <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+                  <span>{copiedNotice ? 'Copied!' : 'Copy Email Text'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="tutor-logout-btn"
+                  onClick={() => {
+                    gmailOpenedAtRef.current = 0
+                    setGmailLaunchStarted(false)
+                    setGmailModal(null)
+                  }}
+                >
+                  <span>Close</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
