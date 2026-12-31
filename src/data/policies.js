@@ -15,7 +15,7 @@ export const POLICY_META = {
   whatsappDisplay: '+91 86109 33559',
   whatsappUrl: 'https://wa.me/918610933559',
   effectiveDate: 'December 25, 2026',
-  lastUpdated: 'December 30, 2026',
+  lastUpdated: 'December 31, 2026',
 }
 
 export const POLICIES = {
@@ -42,8 +42,8 @@ export const POLICIES = {
           'Parent / Guardian & Enquiry Details: Name, email address, WhatsApp or phone number, time zone, and message details submitted via email, WhatsApp, or our external Google Forms enrollment/availability form.',
           'Student Information (Provided by Parent/Guardian or Adult Learner): Student name or identifier, grade level, curriculum (e.g., US, Canadian, UK, or IB), learning goals, and academic progress/homework notes.',
           'Student Record Lookup: On the Student Record page (/studentrecords), authorized users enter an assigned student identifier (slug) to view a published academic record document.',
-          'Tutor Information: Nxt Step Tutoring is currently operated independently by Kavitha JR. If additional tutors are onboarded in the future, applicable tutor onboarding details would be collected separately with prior notice.',
-          'Technical & Preference Data: Browser theme preference ("dark" or "light") stored locally on your device, and transient redirect path handling for single-page navigation.',
+          'Tutor & Admin Portal Information: Authorized tutors and administrators sign in via Google Sign-In on /tutor-portal (/tutor-login), which accesses their verified Google name, email address, and profile photo. Tutors submit completed session report details (date, student name, session number, subject, session type, ratings, homework status, and remarks). Authorized administrators connecting Google Classroom can view active classrooms, upload session PDFs, and compose session updates (session number, topics, remarks, and recipient email addresses).',
+          'Technical & Browser Storage Data: Browser theme preference ("dark" or "light") stored in localStorage, transient redirect path handling for single-page navigation, temporary Google Sign-In/OAuth session tokens in sessionStorage, and locally saved Google Classroom session update drafts, PDFs, and delivery history in browser IndexedDB (with localStorage metadata fallback).',
         ],
       },
       {
@@ -63,6 +63,7 @@ export const POLICIES = {
         heading: '4. Data Storage, Protection & Retention',
         paragraphs: [
           'Our website is a static single-page web application hosted on GitHub Pages over HTTPS. Enquiry and enrollment submissions sent via Google Forms, Email, WhatsApp, or Google Docs (for student records) are stored within those respective third-party service accounts.',
+          'In the Tutor & Admin Portal (/tutor-portal), Google Sign-In session info and Google Classroom OAuth access tokens are stored strictly client-side in your browser’s sessionStorage and are cleared upon logout, disconnection, or expiry. Admin session update drafts, attached PDF files, and saved/submitted update history are stored locally in your browser’s IndexedDB (with localStorage metadata fallback) and are not persisted on a custom backend server. When submitted by an admin, PDFs are uploaded to the connected Google Drive folder ("Nxt Step Tutoring - Session PDFs"), announcements are posted to the selected Google Classroom, and emails are sent through the connected Gmail account.',
           'Student records displayed via /studentrecords are accessed through non-listed student identifiers rather than a public directory, and source student mapping files in the repository are encrypted at rest during source storage.',
         ],
         callout: {
@@ -82,6 +83,8 @@ export const POLICIES = {
         bullets: [
           'Google Forms: Used for the "Enroll now" and "Check Availability" registration/enquiry links.',
           'Google Docs: Used to host embedded student homework/progress records on /studentrecords.',
+          'Google Identity Services, Google Classroom, Google Drive & Gmail APIs: Used on /tutor-portal for authorized Google Sign-In, listing active classrooms, reading classroom roster email suggestions, uploading session PDFs via drive.file, publishing classroom announcements, and sending session update emails to designated recipients.',
+          'FormSubmit: Used by authorized tutors on /tutor-portal to deliver completed session report submissions to kavitha.nextsteptutoring@gmail.com.',
           'Video Conferencing Platforms: Zoom, Google Meet, or Microsoft Teams (selected per family preference) for live 1-on-1 sessions.',
           'Communication Channels: Gmail/Email and WhatsApp (+91 86109 33559) for enquiries, scheduling, and parent updates.',
           'Web Infrastructure & Assets: GitHub Pages (hosting), Google Fonts (Poppins typography), and unpkg CDN (Ionicons UI icons).',
@@ -91,14 +94,14 @@ export const POLICIES = {
       {
         heading: '6. Google OAuth Connection & Google API Services',
         paragraphs: [
-          'Where Nxt Step Tutoring offers or uses a Google OAuth 2.0 connection (for example, to authenticate authorized users or connect approved Google services such as Google Docs, Google Drive, Google Forms, Google Calendar, Google Meet, or Gmail workflows for tutoring operations), our access to and use of Google user data is strictly governed by this section and the Google API Services User Data Policy (https://developers.google.com/terms/api-data-user-data-policy), including its Limited Use requirements.',
+          'Nxt Step Tutoring uses Google Identity Services and Google OAuth 2.0 on /tutor-portal (/tutor-login) to authenticate authorized tutors and allow authorized administrators to connect Google Classroom, Google Drive, and Gmail directly from their browser. Our access to and use of Google user data is strictly governed by this section and the Google API Services User Data Policy (https://developers.google.com/terms/api-data-user-data-policy), including its Limited Use requirements.',
         ],
         bullets: [
-          'Google Data Accessed: Limited strictly to the specific OAuth scopes explicitly approved by you on the Google consent screen—such as basic account identity (name, email address, and profile identifier) and only the authorized Google Workspace resources (e.g., designated student record documents, scheduling/calendar events, or tutoring communications) required for the connected feature.',
-          'Purpose & Limited Use Commitment: Google user data is used exclusively to provide or improve user-facing tutoring and scheduling functionality (such as verifying authorized access, syncing or displaying authorized student records, coordinating classes, and sending requested tutoring updates). We do not use Google user data for targeted advertising, marketing profiling, selling or transferring data to data brokers, or training generalized artificial intelligence or machine learning models.',
-          'No Unauthorized Human Access or Sharing: We do not share Google user data with third parties except as strictly necessary to provide the connected feature, comply with applicable law, or protect against security/abuse incidents. Human access to Google user data is prohibited unless you grant explicit affirmative consent, it is necessary for security or abuse investigation, or it is required by law.',
-          'Storage & Security: Any OAuth tokens (access or refresh tokens) and authorized Google metadata stored by our systems are transmitted over encrypted HTTPS/TLS connections and protected with strict administrative access controls. Data is retained only while the Google OAuth connection remains active or as needed to deliver the requested tutoring service.',
-          'Revoking Google OAuth Access & Data Deletion: You may disconnect the Google OAuth integration and revoke permissions at any time through your Google Account security settings (https://myaccount.google.com/permissions) or by emailing kavitha.nextsteptutoring@gmail.com. Upon revocation or a verified deletion request, stored OAuth tokens and any cached Google user data are promptly deleted.',
+          'Google Data Accessed: Limited strictly to the OAuth scopes explicitly approved on the Google consent screen: basic Google account identity (openid, email, profile — name, verified email address, and profile image) for portal access; and for authorized administrators connecting Google Classroom: active Google Classrooms (classroom.courses.readonly), enrolled student names and emails for recipient suggestions (classroom.rosters.readonly, classroom.profile.emails), publishing session update announcements (classroom.announcements), uploading session PDF files into a dedicated "Nxt Step Tutoring - Session PDFs" Drive folder (drive.file), and sending session update emails with attached PDFs to specified parent/student email addresses (gmail.send).',
+          'Purpose & Limited Use Commitment: Google user data is used exclusively to operate user-facing tutoring and classroom administration workflows (verifying authorized tutor/admin access, displaying classrooms, attaching session PDFs to classroom announcements, and emailing session updates to designated recipients). We do not use Google user data for targeted advertising, marketing profiling, selling or transferring data to data brokers, or training generalized artificial intelligence or machine learning models.',
+          'No Unauthorized Human Access or Sharing: We do not share Google user data with third parties except as strictly necessary to execute the user-initiated Classroom announcement, Google Drive PDF attachment, or Gmail email delivery, comply with applicable law, or protect against security/abuse incidents. Human access to Google user data is prohibited unless explicit affirmative consent is granted, it is necessary for security or abuse investigation, or it is required by law.',
+          'Storage & Security: All Google API requests occur directly between your browser and Google’s servers over encrypted HTTPS/TLS. OAuth access tokens are stored solely in temporary browser sessionStorage (never persisted on an external server database) and are cleared upon logout, disconnection, or token expiry. Locally saved classroom drafts and PDFs reside in your browser’s IndexedDB until you delete them.',
+          'Revoking Google OAuth Access & Data Deletion: You may disconnect Google Classroom inside the Admin Portal at any time, revoke app permissions in your Google Account security settings (https://myaccount.google.com/permissions), delete saved drafts/history directly within the portal, or email kavitha.nextsteptutoring@gmail.com to request assistance with data deletion.',
         ],
       },
       {
@@ -160,8 +163,8 @@ export const POLICIES = {
       {
         heading: '1. Acceptance & Website Usage',
         paragraphs: [
-          'By accessing or using https://nxtsteptutoring.com ("Website"), you agree to comply with these Terms and Conditions. All informational and legal pages on the Website are publicly accessible without login or authentication.',
-          'You agree not to misuse the Website, attempt unauthorized access to private student records (/studentrecords/:slug), scrape content, or interfere with Website availability.',
+          'By accessing or using https://nxtsteptutoring.com ("Website"), you agree to comply with these Terms and Conditions. Public informational and legal pages on the Website are accessible without login, while the Tutor & Admin Portal (/tutor-portal and /tutor-login) is restricted exclusively to pre-authorized tutor and administrator Google accounts.',
+          'You agree not to misuse the Website, attempt unauthorized access to private student records (/studentrecords/:slug) or restricted portal routes, scrape content, or interfere with Website availability.',
         ],
       },
       {
@@ -219,16 +222,17 @@ export const POLICIES = {
         ],
       },
       {
-        heading: '8. Google OAuth Connection & Connected Google Services',
+        heading: '8. Google OAuth Connection, Tutor Portal & Connected Google Services',
         paragraphs: [
-          'If you connect or authenticate a Google account with Nxt Step Tutoring via Google OAuth 2.0, the following terms apply in addition to the rest of these Terms and Conditions:',
+          'When you sign in to the Tutor & Admin Portal (/tutor-portal) or connect a Google account with Nxt Step Tutoring via Google OAuth 2.0, the following terms apply in addition to the rest of these Terms and Conditions:',
         ],
         bullets: [
-          'Explicit Consent & Scope Authorization: You authorize Nxt Step Tutoring to access only the specific Google account permissions (OAuth scopes) displayed on the Google consent screen at the time you connect your account. You represent that you are authorized to grant such access (including parental/guardian consent for minors and organization approval if using a managed Google Workspace account).',
-          'Permitted Use & Google Limited Use Compliance: Access to Google data is used solely to support authorized tutoring workflows—such as authentication, student record synchronization, session scheduling, or tutoring communications—and strictly complies with our Privacy Policy and the Google API Services User Data Policy (Limited Use requirements).',
-          'Prohibited Conduct: You must not misuse the Google OAuth connection, attempt to access another student’s or family’s records, circumvent security or API rate limits, or use connected Google services for unlawful, abusive, or unauthorized automated activities.',
+          'Authorized Roles & Scope Consent: Standard tutor login is restricted to pre-authorized tutor Google accounts for submitting completed session reports. One-step Admin Google Classroom login is restricted to pre-authorized administrator accounts and requests only the OAuth scopes displayed on the Google consent screen (basic profile identity, Google Classroom courses, rosters, and announcements, Google Drive drive.file PDF storage, and Gmail gmail.send delivery).',
+          'Permitted Use & Google Limited Use Compliance: Access to Google data is used solely to support authorized tutoring and classroom administration workflows—authenticating authorized users, displaying active classrooms, uploading session PDFs to Google Drive, publishing classroom announcements, and emailing session updates to designated parent or student recipients—and strictly complies with our Privacy Policy and the Google API Services User Data Policy (Limited Use requirements).',
+          'Local Browser Drafts & Administrator Responsibility: Session update drafts, PDFs, and delivery history saved in the Admin Portal are stored locally in your browser (IndexedDB / sessionStorage). Authorized administrators are responsible for verifying recipient email addresses, classroom selections, and uploaded PDF content prior to publishing announcements or sending emails.',
+          'Prohibited Conduct: You must not misuse the Google OAuth connection, attempt unauthorized access to another user’s classrooms or student records, circumvent security or API rate limits, or use connected Google services for unlawful, spam, or unauthorized automated activities.',
           'Independent Service & Google Terms: Nxt Step Tutoring is independent of Google LLC. Your use of Google services remains subject to Google’s Terms of Service and Privacy Policy, and Nxt Step Tutoring is not responsible for Google outages, API changes, or Google Workspace policy restrictions.',
-          'Disconnection & Termination: You may revoke Google OAuth access at any time via your Google Account permissions (https://myaccount.google.com/permissions) or by emailing kavitha.nextsteptutoring@gmail.com. We may suspend or terminate a Google OAuth connection immediately if we detect misuse, security risks, or non-compliance with these Terms.',
+          'Disconnection & Termination: You may disconnect Google Classroom inside the portal, log out to clear session tokens, or revoke Google OAuth access at any time via your Google Account permissions (https://myaccount.google.com/permissions) or by emailing kavitha.nextsteptutoring@gmail.com. We may suspend or revoke portal access immediately if we detect misuse, security risks, or non-compliance with these Terms.',
         ],
       },
       {

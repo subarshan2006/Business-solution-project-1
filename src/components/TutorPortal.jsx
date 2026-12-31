@@ -3,12 +3,21 @@ import {
   TUTOR_REPORT_EMAIL,
   FORMSUBMIT_AJAX_URL,
   GOOGLE_CLIENT_ID,
+  GOOGLE_ADMIN_LOGIN_SCOPES,
   SESSION_TYPES,
   HOMEWORK_STATUSES,
   RATING_SCALE,
   decodeGoogleCredential,
   isAuthorizedTutorEmail,
+  isAdminTutorEmail,
 } from '../data/tutorPortal'
+import {
+  ensureGsiScript,
+  fetchGoogleUserProfile,
+  saveClassroomToken,
+  clearStoredClassroomToken,
+} from '../services/googleClassroomApi'
+import ClassroomUpdatesPanel from './ClassroomUpdatesPanel'
 import Footer from './Footer'
 
 const AUTH_STORAGE_KEY = 'nxtstep_tutor_google_session'
@@ -117,9 +126,11 @@ function RatingSelector({ label, value, onChange, lowHint, highHint }) {
 
 function TutorPortal() {
   const [tutorSession, setTutorSession] = useState(loadSavedTutorSession)
+  const isAdmin = isAdminTutorEmail(tutorSession?.email)
   const [loginError, setLoginError] = useState('')
   const [gsiReady, setGsiReady] = useState(false)
   const [gsiLoadError, setGsiLoadError] = useState(false)
+  const [isAdminConnecting, setIsAdminConnecting] = useState(false)
   const [avatarLoadError, setAvatarLoadError] = useState(false)
   const googleButtonRef = useRef(null)
 
@@ -131,14 +142,18 @@ function TutorPortal() {
   const [submittedSummary, setSubmittedSummary] = useState(null)
 
   useEffect(() => {
-    document.title = tutorSession
-      ? 'Tutor Portal — Report a Session | Nxt Step Tutoring'
-      : 'Tutor Login | Nxt Step Tutoring'
+    if (!tutorSession) {
+      document.title = 'Tutor Login | Nxt Step Tutoring'
+    } else if (isAdmin) {
+      document.title = 'Admin Portal — Google Classroom | Nxt Step Tutoring'
+    } else {
+      document.title = 'Tutor Portal — Report a Session | Nxt Step Tutoring'
+    }
     window.scrollTo(0, 0)
     return () => {
       document.title = BASE_TITLE
     }
-  }, [tutorSession])
+  }, [tutorSession, isAdmin])
 
   const handleGoogleCredentialResponse = useCallback((response) => {
     if (!response?.credential) {
@@ -239,9 +254,89 @@ function TutorPortal() {
     }
   }, [tutorSession, handleGoogleCredentialResponse])
 
+  const handleAdminGoogleClassroomLogin = async () => {
+    if (!GOOGLE_CLIENT_ID) return
+    setIsAdminConnecting(true)
+    setLoginError('')
+
+    try {
+      await ensureGsiScript()
+      if (!window.google?.accounts?.oauth2?.initTokenClient) {
+        throw new Error('Google Sign-In is unavailable. Please reload the page.')
+      }
+
+      const tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: GOOGLE_ADMIN_LOGIN_SCOPES.join(' '),
+        callback: async (response) => {
+          if (response?.error || !response?.access_token) {
+            setIsAdminConnecting(false)
+            setLoginError(
+              response?.error_description ||
+                response?.error ||
+                'Google Classroom sign-in was cancelled or denied.'
+            )
+            return
+          }
+
+          try {
+            const profile = await fetchGoogleUserProfile(response.access_token)
+            if (!profile?.email || !profile?.email_verified) {
+              throw new Error('Please sign in with a verified Google email address.')
+            }
+            if (!isAdminTutorEmail(profile.email)) {
+              window.google?.accounts?.oauth2?.revoke?.(response.access_token, () => {})
+              throw new Error(
+                `Access restricted: ${profile.email} is not an admin Google Classroom account.`
+              )
+            }
+
+            const expiresInSec = Number(response.expires_in) || 3600
+            const expiresAtMs = Date.now() + expiresInSec * 1000
+            const session = {
+              name: profile.name || profile.email.split('@')[0],
+              email: profile.email,
+              picture: profile.picture || '',
+              exp: Math.floor(expiresAtMs / 1000),
+            }
+
+            sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
+            saveClassroomToken({
+              accessToken: response.access_token,
+              scope: response.scope || '',
+              expiresAt: expiresAtMs,
+            })
+
+            setLoginError('')
+            setAvatarLoadError(false)
+            setTutorSession(session)
+          } catch (err) {
+            setLoginError(
+              err?.message || 'Could not complete admin Google Classroom sign-in.'
+            )
+          } finally {
+            setIsAdminConnecting(false)
+          }
+        },
+        error_callback: (err) => {
+          setIsAdminConnecting(false)
+          setLoginError(
+            err?.message || 'Popup closed or blocked while signing in with Google.'
+          )
+        },
+      })
+
+      tokenClient.requestAccessToken({ prompt: 'select_account' })
+    } catch (err) {
+      setIsAdminConnecting(false)
+      setLoginError(err?.message || 'Unable to start Google Classroom sign-in.')
+    }
+  }
+
   const handleLogout = () => {
     window.google?.accounts?.id?.disableAutoSelect()
     sessionStorage.removeItem(AUTH_STORAGE_KEY)
+    clearStoredClassroomToken()
     setTutorSession(null)
     setSubmitStatus('idle')
     setSubmittedSummary(null)
@@ -333,53 +428,94 @@ function TutorPortal() {
         <br />
         <br />
         <header>
-          <span className="tutor-eyebrow">TUTOR PORTAL</span>
-          <h2 className="h2 article-title">Tutor Login</h2>
+          <span className="tutor-eyebrow">TUTOR &amp; ADMIN PORTAL</span>
+          <h2 className="h2 article-title">Portal Login</h2>
         </header>
 
         <p className="page-subtitle">
-          Sign in with your authorized Google account to submit completed session reports for
-          monthly payroll and student session tracking.
+          Choose your role below and sign in with your authorized Google account.
         </p>
 
-        <section className="content-card tutor-login-card">
-          <div className="tutor-google-login-box">
-            <div className="tutor-google-icon-wrap" aria-hidden="true">
-              <ion-icon name="logo-google"></ion-icon>
+        {!GOOGLE_CLIENT_ID ? (
+          <section className="content-card tutor-login-card tutor-login-card--single">
+            <div className="tutor-setup-notice" role="status" style={{ marginTop: 0 }}>
+              <strong>Google Client ID needed:</strong> Set{' '}
+              <code>VITE_GOOGLE_CLIENT_ID</code> (or paste your Web OAuth Client ID into{' '}
+              <code>src/data/tutorPortal.js</code>) and add{' '}
+              <code>https://www.nxtsteptutoring.com</code> and{' '}
+              <code>http://localhost:5173</code> under Authorized JavaScript origins in Google
+              Cloud Console.
             </div>
-            <h3 className="h3 tutor-section-title">Sign in with Google</h3>
-            <p className="tutor-section-desc" style={{ marginBottom: 0 }}>
-              Use your registered Google account to access the Tutor Portal.
+          </section>
+        ) : gsiLoadError ? (
+          <section className="content-card tutor-login-card tutor-login-card--single">
+            <p className="notes-error" role="alert" style={{ marginBottom: 0 }}>
+              Unable to load Google Sign-In. Please check your internet connection or disable
+              script blockers and reload.
             </p>
+          </section>
+        ) : (
+          <div className="tutor-login-grid">
+            {/* Card 1: Tutor Login */}
+            <section className="content-card tutor-login-card">
+              <div className="tutor-google-login-box">
+                <span className="tutor-role-badge">TUTOR LOGIN</span>
+                <div className="tutor-google-icon-wrap" aria-hidden="true">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                </div>
+                <h3 className="h3 tutor-section-title">Tutor Session Portal</h3>
+                <p className="tutor-section-desc tutor-login-card-desc">
+                  For tutors to submit completed 1-on-1 session reports, student understanding
+                  ratings, and monthly payroll tracking.
+                </p>
 
-            {!GOOGLE_CLIENT_ID ? (
-              <div className="tutor-setup-notice" role="status">
-                <strong>Google Client ID needed:</strong> Set{' '}
-                <code>VITE_GOOGLE_CLIENT_ID</code> (or paste your Web OAuth Client ID into{' '}
-                <code>src/data/tutorPortal.js</code>) and add{' '}
-                <code>https://www.nxtsteptutoring.com</code> and{' '}
-                <code>http://localhost:5173</code> under Authorized JavaScript origins in Google
-                Cloud Console.
+                <div className="tutor-login-card-action">
+                  <div className="tutor-google-btn-slot">
+                    <div ref={googleButtonRef} />
+                    {!gsiReady && <span className="tutor-field-hint">Loading Google Sign-In…</span>}
+                  </div>
+                </div>
               </div>
-            ) : gsiLoadError ? (
-              <p className="notes-error" role="alert">
-                Unable to load Google Sign-In. Please check your internet connection or disable
-                script blockers and reload.
-              </p>
-            ) : (
-              <div className="tutor-google-btn-slot">
-                <div ref={googleButtonRef} />
-                {!gsiReady && <span className="tutor-field-hint">Loading Google Sign-In…</span>}
-              </div>
-            )}
+            </section>
 
-            {loginError && (
-              <p className="notes-error" role="alert">
-                {loginError}
-              </p>
-            )}
+            {/* Card 2: Admin Login */}
+            <section className="content-card tutor-login-card">
+              <div className="tutor-google-login-box">
+                <span className="tutor-role-badge admin">ADMIN LOGIN</span>
+                <div className="tutor-google-icon-wrap" aria-hidden="true">
+                  <ion-icon name="school-outline"></ion-icon>
+                </div>
+                <h3 className="h3 tutor-section-title">Admin Google Classroom</h3>
+                <p className="tutor-section-desc tutor-login-card-desc">
+                  For admins only. One-step sign-in to connect Google Classroom, save session
+                  updates with PDFs, and post announcements &amp; emails.
+                </p>
+
+                <div className="tutor-login-card-action">
+                  <button
+                    type="button"
+                    className="hero-cta-btn primary tutor-admin-connect-btn"
+                    onClick={handleAdminGoogleClassroomLogin}
+                    disabled={isAdminConnecting}
+                  >
+                    <ion-icon name="logo-google" aria-hidden="true"></ion-icon>
+                    <span>
+                      {isAdminConnecting
+                        ? 'Connecting Classroom...'
+                        : 'Admin Sign In & Connect'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
+        )}
+
+        {loginError && (
+          <p className="notes-error tutor-login-error" role="alert">
+            {loginError}
+          </p>
+        )}
 
         <Footer />
       </article>
@@ -392,8 +528,12 @@ function TutorPortal() {
       <br />
       <div className="tutor-portal-topbar">
         <header>
-          <span className="tutor-eyebrow">TUTOR PORTAL</span>
-          <h2 className="h2 article-title">Report a session</h2>
+          <span className="tutor-eyebrow">
+            {isAdmin ? 'ADMIN PORTAL' : 'TUTOR PORTAL'}
+          </span>
+          <h2 className="h2 article-title">
+            {isAdmin ? 'Google Classroom' : 'Report a session'}
+          </h2>
         </header>
 
         <div className="tutor-session-pill">
@@ -421,11 +561,22 @@ function TutorPortal() {
         </div>
       </div>
 
-      <p className="page-subtitle">
-        Record each completed tutoring session for monthly payroll and student session tracking.
-      </p>
+      {isAdmin ? (
+        <>
+          <p className="page-subtitle">
+            Connect Google Classroom, manage session updates with PDFs and remarks, and send
+            updates to both Google Classroom announcements and email.
+          </p>
+          <ClassroomUpdatesPanel tutorSession={tutorSession} />
+          <Footer />
+        </>
+      ) : (
+        <>
+          <p className="page-subtitle">
+            Record each completed tutoring session for monthly payroll and student session tracking.
+          </p>
 
-      {submitStatus === 'success' && submittedSummary ? (
+          {submitStatus === 'success' && submittedSummary ? (
         <section className="content-card tutor-status-card" aria-live="polite">
           <div className="tutor-status-icon success">
             <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
@@ -648,9 +799,11 @@ function TutorPortal() {
             </button>
           </div>
         </form>
-      )}
+          )}
 
-      <Footer />
+          <Footer />
+        </>
+      )}
     </article>
   )
 }

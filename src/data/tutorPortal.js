@@ -1,6 +1,10 @@
 // Tutor Portal configuration, Google Sign-In settings, and session form options.
 
 export const TUTOR_REPORT_EMAIL = 'kavitha.nextsteptutoring@gmail.com'
+export const ADMIN_TUTOR_EMAILS = [
+  'kavitha.nextsteptutoring@gmail.com',
+  'subarshan195@gmail.com',
+]
 export const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${TUTOR_REPORT_EMAIL}`
 
 // Paste your Google OAuth 2.0 Web Client ID here (or set VITE_GOOGLE_CLIENT_ID in .env)
@@ -9,6 +13,24 @@ export const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${TUTOR_REPORT_EM
 export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
   '918213413383-3oln25knj98sk8adgelhj6rcr6n66fgj.apps.googleusercontent.com'
+
+// Google OAuth 2.0 scopes requested when the admin connects Google Classroom.
+export const GOOGLE_CLASSROOM_SCOPES = [
+  'https://www.googleapis.com/auth/classroom.courses.readonly',
+  'https://www.googleapis.com/auth/classroom.announcements',
+  'https://www.googleapis.com/auth/classroom.rosters.readonly',
+  'https://www.googleapis.com/auth/classroom.profile.emails',
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/gmail.send',
+]
+
+// Scopes for one-step Admin Login + Google Classroom connection.
+export const GOOGLE_ADMIN_LOGIN_SCOPES = [
+  'openid',
+  'email',
+  'profile',
+  ...GOOGLE_CLASSROOM_SCOPES,
+]
 
 // Authorized tutor Google emails allowed to access the Tutor Portal.
 // Leave empty ([]) to allow any verified Google account.
@@ -59,4 +81,13 @@ export function isAuthorizedTutorEmail(email) {
   if (ALLOWED_TUTOR_EMAILS.length === 0) return true
   const normalized = email.trim().toLowerCase()
   return ALLOWED_TUTOR_EMAILS.some((allowed) => allowed.trim().toLowerCase() === normalized)
+}
+
+/**
+ * Check whether the signed-in user is an admin (Google Classroom access).
+ */
+export function isAdminTutorEmail(email) {
+  if (!email) return false
+  const normalized = email.trim().toLowerCase()
+  return ADMIN_TUTOR_EMAILS.some((adminEmail) => adminEmail.trim().toLowerCase() === normalized)
 }

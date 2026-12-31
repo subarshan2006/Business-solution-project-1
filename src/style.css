@@ -4585,10 +4585,33 @@ article,
   color: #ff7b7b;
 }
 
+.tutor-login-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 880px;
+  margin: 12px auto 0;
+}
+
+@media (min-width: 768px) {
+  .tutor-login-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
 .tutor-login-card {
   cursor: default;
-  max-width: 520px;
+  width: 100%;
+  height: 100%;
   padding: 28px 24px;
+  box-sizing: border-box;
+  display: flex;
+}
+
+.tutor-login-card--single {
+  max-width: 520px;
+  margin: 12px auto 0;
 }
 
 .tutor-google-login-box {
@@ -4597,6 +4620,39 @@ article,
   align-items: center;
   text-align: center;
   gap: 12px;
+  width: 100%;
+}
+
+.tutor-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: hsla(0, 0%, 100%, 0.08);
+  border: 1px solid var(--jet);
+  color: var(--light-gray);
+  font-size: 11px;
+  font-weight: var(--fw-600);
+  letter-spacing: 1px;
+}
+
+.tutor-role-badge.admin {
+  background: hsla(45, 100%, 72%, 0.14);
+  border-color: hsla(45, 100%, 72%, 0.35);
+  color: var(--orange-yellow-crayola);
+}
+
+.tutor-login-card-desc {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.tutor-login-card-action {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .tutor-google-icon-wrap {
@@ -4616,9 +4672,21 @@ article,
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin-top: 6px;
-  min-height: 44px;
+  min-height: 46px;
+}
+
+.tutor-admin-connect-btn {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+}
+
+.tutor-login-error {
+  max-width: 880px;
+  margin: 16px auto 0;
+  text-align: center;
 }
 
 .tutor-setup-notice {
@@ -4941,4 +5009,677 @@ article,
 [data-theme='light'] .tutor-setup-notice {
   background: hsla(38, 90%, 45%, 0.08);
   color: hsl(220, 20%, 24%);
+}
+
+/* Admin Google Classroom & Session Updates */
+.tutor-admin-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--onyx);
+  border: 1px solid var(--jet);
+  margin-bottom: 18px;
+}
+
+.tutor-admin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+  transition: all var(--transition-1);
+}
+
+.tutor-admin-tab:hover {
+  color: var(--white-2);
+}
+
+.tutor-admin-tab.active {
+  background: var(--text-gradient-yellow);
+  color: hsl(0, 0%, 7%);
+  font-weight: var(--fw-600);
+}
+
+.tutor-admin-tab ion-icon {
+  font-size: 16px;
+}
+
+.classroom-admin-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.classroom-connect-card {
+  cursor: default;
+  padding: 20px 22px;
+}
+
+.classroom-connect-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+  .classroom-connect-row {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.classroom-connect-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 620px;
+}
+
+.classroom-connect-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.classroom-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: hsla(0, 0%, 60%, 0.5);
+  flex-shrink: 0;
+}
+
+.classroom-status-dot.connected {
+  background: hsl(142, 70%, 52%);
+  box-shadow: 0 0 0 4px hsla(142, 70%, 52%, 0.16);
+}
+
+.classroom-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.tutor-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--onyx);
+  border: 1px solid var(--jet);
+  color: var(--white-2);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+  transition: all var(--transition-1);
+}
+
+.tutor-secondary-btn:hover:not(:disabled) {
+  border-color: var(--orange-yellow-crayola);
+  color: var(--orange-yellow-crayola);
+}
+
+.tutor-secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tutor-secondary-btn.small {
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: var(--fs-8);
+}
+
+.tutor-secondary-btn.accent {
+  border-color: hsla(45, 100%, 72%, 0.45);
+  color: var(--orange-yellow-crayola);
+}
+
+.tutor-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--orange-yellow-crayola);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tutor-text-btn:hover {
+  opacity: 0.85;
+}
+
+.classroom-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.classroom-list-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+@media (min-width: 768px) {
+  .classroom-list-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.classroom-search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.classroom-search-wrap ion-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--light-gray-70);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.classroom-search-input {
+  padding-left: 36px;
+}
+
+.classroom-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 224px;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .classroom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.classroom-card {
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 224px;
+  min-height: 224px;
+  max-height: 224px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.classroom-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.classroom-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsla(45, 100%, 72%, 0.12);
+  border: 1px solid hsla(45, 100%, 72%, 0.28);
+  color: var(--orange-yellow-crayola);
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.classroom-card-badges,
+.classroom-history-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.classroom-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: var(--fw-500);
+  background: hsla(0, 0%, 100%, 0.08);
+  color: var(--light-gray);
+}
+
+.classroom-badge.draft {
+  background: hsla(45, 100%, 72%, 0.14);
+  color: var(--orange-yellow-crayola);
+}
+
+.classroom-badge.success {
+  background: hsla(142, 70%, 45%, 0.16);
+  color: hsl(142, 70%, 60%);
+}
+
+.classroom-badge.danger {
+  background: hsla(0, 72%, 55%, 0.16);
+  color: #ff8080;
+}
+
+.classroom-badge.count {
+  background: hsla(210, 80%, 60%, 0.14);
+  color: hsl(210, 90%, 75%);
+}
+
+.classroom-card-body {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.classroom-card-title {
+  color: var(--white-2);
+  font-size: var(--fs-4);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.classroom-card-meta {
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.classroom-card-footer {
+  display: flex;
+  justify-content: flex-start;
+  flex-shrink: 0;
+}
+
+.classroom-updates-btn {
+  width: 100%;
+  height: 42px;
+  justify-content: center;
+}
+
+.classroom-empty-card {
+  cursor: default;
+  padding: 22px;
+  text-align: center;
+}
+
+.classroom-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.classroom-workspace-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.classroom-workspace-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.classroom-notice-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: var(--fs-7);
+  line-height: 1.5;
+  border: 1px solid var(--jet);
+  background: var(--onyx);
+  color: var(--white-2);
+}
+
+.classroom-notice-banner ion-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.classroom-notice-banner.sent {
+  border-color: hsla(142, 70%, 45%, 0.45);
+  background: hsla(142, 70%, 45%, 0.1);
+}
+
+.classroom-notice-banner.sent ion-icon {
+  color: hsl(142, 70%, 58%);
+}
+
+.classroom-notice-banner.saved {
+  border-color: hsla(45, 100%, 72%, 0.45);
+  background: hsla(45, 100%, 72%, 0.08);
+}
+
+.classroom-notice-banner.saved ion-icon {
+  color: var(--orange-yellow-crayola);
+}
+
+.classroom-notice-banner.partial,
+.classroom-notice-banner.error {
+  border-color: hsla(0, 72%, 55%, 0.45);
+  background: hsla(0, 72%, 55%, 0.1);
+}
+
+.classroom-notice-banner.partial ion-icon,
+.classroom-notice-banner.error ion-icon {
+  color: #ff8080;
+}
+
+.classroom-form-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.classroom-roster-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.classroom-roster-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--onyx);
+  border: 1px solid var(--jet);
+  color: var(--light-gray);
+  font-size: 11px;
+  transition: all var(--transition-1);
+}
+
+.classroom-roster-chip:hover {
+  border-color: var(--orange-yellow-crayola);
+  color: var(--orange-yellow-crayola);
+}
+
+.classroom-pdf-box {
+  border-radius: 12px;
+  border: 1px dashed var(--jet);
+  background: var(--eerie-black-2);
+  padding: 14px;
+}
+
+.classroom-file-input {
+  display: none;
+}
+
+.classroom-pdf-dropbtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 12px;
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-500);
+  transition: color var(--transition-1);
+}
+
+.classroom-pdf-dropbtn:hover {
+  color: var(--orange-yellow-crayola);
+}
+
+.classroom-pdf-dropbtn ion-icon {
+  font-size: 22px;
+  color: var(--orange-yellow-crayola);
+}
+
+.classroom-pdf-selected {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+@media (min-width: 768px) {
+  .classroom-pdf-selected {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.classroom-pdf-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white-2);
+  min-width: 0;
+}
+
+.classroom-pdf-meta ion-icon {
+  font-size: 24px;
+  color: var(--orange-yellow-crayola);
+  flex-shrink: 0;
+}
+
+.classroom-pdf-meta > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.classroom-pdf-meta strong {
+  font-size: var(--fs-7);
+  overflow-wrap: anywhere;
+}
+
+.classroom-pdf-meta small {
+  font-size: 11px;
+  color: var(--light-gray-70);
+}
+
+.classroom-pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.classroom-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.classroom-history-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.classroom-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.classroom-history-card {
+  cursor: default;
+  padding: 18px 20px;
+}
+
+.classroom-history-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.classroom-history-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.classroom-session-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: hsla(45, 100%, 72%, 0.14);
+  color: var(--orange-yellow-crayola);
+  font-size: var(--fs-8);
+  font-weight: var(--fw-600);
+}
+
+.classroom-history-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .classroom-history-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.classroom-detail-full {
+  grid-column: 1 / -1;
+}
+
+.classroom-detail-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--light-gray-70);
+  margin-bottom: 3px;
+}
+
+.classroom-detail-text {
+  color: var(--white-2);
+  font-size: var(--fs-7);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.classroom-history-pdf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--white-2);
+  font-size: var(--fs-7);
+}
+
+.classroom-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--jet);
+}
+
+[data-theme='light'] .tutor-admin-tabs {
+  background: hsl(220, 20%, 96%);
+  border-color: hsl(220, 16%, 84%);
+}
+
+[data-theme='light'] .tutor-admin-tab {
+  color: hsl(220, 20%, 28%);
+}
+
+[data-theme='light'] .tutor-admin-tab.active {
+  color: hsl(0, 0%, 100%);
+}
+
+[data-theme='light'] .tutor-secondary-btn,
+[data-theme='light'] .classroom-roster-chip,
+[data-theme='light'] .classroom-notice-banner {
+  background: hsl(220, 20%, 97%);
+  border-color: hsl(220, 16%, 84%);
+  color: hsl(220, 25%, 16%);
+}
+
+[data-theme='light'] .classroom-pdf-box {
+  background: hsl(0, 0%, 100%);
+  border-color: hsl(220, 16%, 80%);
+}
+
+[data-theme='light'] .classroom-badge.draft {
+  background: hsla(38, 90%, 45%, 0.14);
+  color: hsl(38, 85%, 34%);
+}
+
+[data-theme='light'] .classroom-badge.success {
+  background: hsla(142, 65%, 38%, 0.14);
+  color: hsl(142, 65%, 30%);
+}
+
+[data-theme='light'] .classroom-badge.count {
+  background: hsla(210, 80%, 50%, 0.12);
+  color: hsl(210, 80%, 38%);
+}
+
+[data-theme='light'] .classroom-session-pill {
+  background: hsla(38, 90%, 45%, 0.14);
+  color: hsl(38, 85%, 34%);
+}
+
+[data-theme='light'] .tutor-text-btn {
+  color: hsl(38, 85%, 36%);
+}
+
+[data-theme='light'] .tutor-role-badge {
+  background: hsl(220, 20%, 94%);
+  border-color: hsl(220, 16%, 82%);
+  color: hsl(220, 20%, 26%);
+}
+
+[data-theme='light'] .tutor-role-badge.admin {
+  background: hsla(38, 90%, 45%, 0.14);
+  border-color: hsla(38, 90%, 45%, 0.35);
+  color: hsl(38, 85%, 34%);
 }
