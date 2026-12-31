@@ -29,11 +29,10 @@ export const GOOGLE_ADMIN_LOGIN_SCOPES = [
   ...GOOGLE_CLASSROOM_SCOPES,
 ]
 
-// Authorized tutor Google emails allowed to access the Tutor Portal.
-// Leave empty ([]) to allow any verified Google account.
+// Authorized tutor Google emails allowed to access the Tutor Portal (Session Report).
 export const ALLOWED_TUTOR_EMAILS = [
-  'kavitha.nextsteptutoring@gmail.com',
-  'subarshan195@gmail.com',
+  'nxtsteptutoring.tutor@gmail.com',
+  'kavitha.nextsteptutoring.tutor@gmail.com',
 ]
 
 export const SESSION_TYPES = [
@@ -71,11 +70,10 @@ export function decodeGoogleCredential(jwt) {
 }
 
 /**
- * Check whether a Google email is authorized for the Tutor Portal.
+ * Check whether a Google email is authorized for the Tutor Portal (Session Report).
  */
 export function isAuthorizedTutorEmail(email) {
   if (!email) return false
-  if (ALLOWED_TUTOR_EMAILS.length === 0) return true
   const normalized = email.trim().toLowerCase()
   return ALLOWED_TUTOR_EMAILS.some((allowed) => allowed.trim().toLowerCase() === normalized)
 }

@@ -76,6 +76,18 @@ function buildMailtoHref(form, tutorEmail = '') {
   return `mailto:${TUTOR_REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
 }
 
+function isValidPortalSession(session) {
+  if (!session?.email) return false
+  if (session.role === 'admin') {
+    return isAdminTutorEmail(session.email)
+  }
+  if (session.role === 'tutor') {
+    return isAuthorizedTutorEmail(session.email) && !isAdminTutorEmail(session.email)
+  }
+  if (session.role) return false
+  return isAuthorizedTutorEmail(session.email) || isAdminTutorEmail(session.email)
+}
+
 function loadSavedTutorSession() {
   try {
     const raw = sessionStorage.getItem(AUTH_STORAGE_KEY)
@@ -85,7 +97,7 @@ function loadSavedTutorSession() {
       sessionStorage.removeItem(AUTH_STORAGE_KEY)
       return null
     }
-    if (!isAuthorizedTutorEmail(parsed.email)) {
+    if (!isValidPortalSession(parsed)) {
       sessionStorage.removeItem(AUTH_STORAGE_KEY)
       return null
     }
@@ -126,7 +138,9 @@ function RatingSelector({ label, value, onChange, lowHint, highHint }) {
 
 function TutorPortal() {
   const [tutorSession, setTutorSession] = useState(loadSavedTutorSession)
-  const isAdmin = isAdminTutorEmail(tutorSession?.email)
+  const isAdmin = Boolean(
+    tutorSession && tutorSession.role !== 'tutor' && isAdminTutorEmail(tutorSession.email)
+  )
   const [loginError, setLoginError] = useState('')
   const [gsiReady, setGsiReady] = useState(false)
   const [gsiLoadError, setGsiLoadError] = useState(false)
@@ -170,7 +184,9 @@ function TutorPortal() {
 
       if (!isAuthorizedTutorEmail(payload.email)) {
         setLoginError(
-          `Access restricted: ${payload.email} is not authorized for the Tutor Portal.`
+          isAdminTutorEmail(payload.email)
+            ? `Access restricted: ${payload.email} is an admin account. Only authorized tutor emails can access the Tutor Session Report portal — please use Admin Login instead.`
+            : `Access restricted: ${payload.email} is not authorized for the Tutor Portal.`
         )
         return
       }
@@ -180,6 +196,7 @@ function TutorPortal() {
         email: payload.email,
         picture: payload.picture || '',
         exp: payload.exp || null,
+        role: 'tutor',
       }
 
       sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
@@ -298,6 +315,7 @@ function TutorPortal() {
               email: profile.email,
               picture: profile.picture || '',
               exp: Math.floor(expiresAtMs / 1000),
+              role: 'admin',
             }
 
             sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
