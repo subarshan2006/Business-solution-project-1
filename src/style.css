@@ -4937,35 +4937,10 @@ article,
 
 .tutor-status-actions {
   margin-top: 6px;
-}
-
-.tutor-fallback-banner {
-  cursor: default;
-  padding-top: 20px;
-  border-left: 3px solid var(--orange-yellow-crayola);
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-@media (min-width: 768px) {
-  .tutor-fallback-banner {
-    flex-direction: row;
-    align-items: center;
-  }
-}
-
-.tutor-fallback-copy h4 {
-  color: var(--orange-yellow-crayola);
-  margin-bottom: 4px;
-}
-
-.tutor-fallback-copy p {
-  color: var(--light-gray);
-  font-size: var(--fs-7);
-  line-height: 1.55;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
 }
 
 /* Light theme overrides for Tutor Portal */

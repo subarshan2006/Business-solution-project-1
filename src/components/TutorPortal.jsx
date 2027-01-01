@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   TUTOR_REPORT_EMAIL,
-  FORMSUBMIT_AJAX_URL,
   GOOGLE_CLIENT_ID,
   GOOGLE_ADMIN_LOGIN_SCOPES,
   SESSION_TYPES,
@@ -16,6 +15,7 @@ import {
   fetchGoogleUserProfile,
   saveClassroomToken,
   clearStoredClassroomToken,
+  createGmailComposeUrl,
 } from '../services/googleClassroomApi'
 import ClassroomUpdatesPanel from './ClassroomUpdatesPanel'
 import Footer from './Footer'
@@ -53,7 +53,7 @@ function createInitialFormState(tutorName = '') {
   }
 }
 
-function buildMailtoHref(form, tutorEmail = '') {
+function buildReportGmailHref(form, tutorEmail = '') {
   const displayDate = formatDisplayDate(form.date)
   const subject = `Session Report: ${form.studentName.trim()} (Session #${form.sessionNo.trim()}) - ${displayDate}`
   const lines = [
@@ -73,7 +73,13 @@ function buildMailtoHref(form, tutorEmail = '') {
     `Previous Homework Status: ${form.homeworkStatus || 'Not specified'}`,
     `Tutor Remarks: ${form.remarks.trim() || 'None'}`,
   ].filter((line) => line !== null)
-  return `mailto:${TUTOR_REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
+
+  return createGmailComposeUrl({
+    fromEmail: tutorEmail,
+    to: TUTOR_REPORT_EMAIL,
+    subject,
+    body: lines.join('\n'),
+  })
 }
 
 function isValidPortalSession(session) {
@@ -151,8 +157,7 @@ function TutorPortal() {
   // Session report state
   const [form, setForm] = useState(() => createInitialFormState(tutorSession?.name || ''))
   const [formError, setFormError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState('idle') // 'idle' | 'success' | 'fallback'
+  const [submitStatus, setSubmitStatus] = useState('idle') // 'idle' | 'success'
   const [submittedSummary, setSubmittedSummary] = useState(null)
 
   useEffect(() => {
@@ -380,7 +385,7 @@ function TutorPortal() {
     return ''
   }
 
-  const handleSessionSubmit = async (e) => {
+  const handleSessionSubmit = (e) => {
     e.preventDefault()
     const validationMessage = validateForm()
     if (validationMessage) {
@@ -388,49 +393,21 @@ function TutorPortal() {
       return
     }
 
-    setIsSubmitting(true)
     setFormError('')
 
     const displayDate = formatDisplayDate(form.date)
-    const payload = {
-      _subject: `Session Report: ${form.studentName.trim()} (Session #${form.sessionNo.trim()}) - ${displayDate}`,
-      _template: 'table',
-      _captcha: 'false',
-      Date: displayDate,
-      'Student Name': form.studentName.trim(),
-      'Session No': form.sessionNo.trim(),
-      Subject: form.subject.trim(),
-      'Tutor Name': form.tutorName.trim(),
-      'Signed-in Google Account': tutorSession.email,
-      'Session Type': form.sessionType,
-      'Student Understanding': `${form.understanding} / 5`,
-      'Student Participation': `${form.participation} / 5`,
-      'Previous Homework Status': form.homeworkStatus || 'Not specified',
-      'Tutor Remarks': form.remarks.trim() || 'None',
+    const gmailHref = buildReportGmailHref(form, tutorSession.email)
+
+    // Open Gmail Web compose directly in Chrome with all report fields pre-filled.
+    const gmailWindow = window.open(gmailHref, '_blank')
+    if (gmailWindow) {
+      gmailWindow.opener = null
+    } else {
+      window.location.assign(gmailHref)
     }
 
-    try {
-      const response = await fetch(FORMSUBMIT_AJAX_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      })
-
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || data.success === 'false' || data.success === false) {
-        throw new Error(data.message || 'Email delivery service returned an error.')
-      }
-
-      setSubmittedSummary({ ...form, displayDate })
-      setSubmitStatus('success')
-    } catch {
-      setSubmitStatus('fallback')
-    } finally {
-      setIsSubmitting(false)
-    }
+    setSubmittedSummary({ ...form, displayDate, gmailHref })
+    setSubmitStatus('success')
   }
 
   const handleResetForAnother = () => {
@@ -599,14 +576,24 @@ function TutorPortal() {
           <div className="tutor-status-icon success">
             <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
           </div>
-          <h3 className="h3 tutor-status-title">Session submitted</h3>
+          <h3 className="h3 tutor-status-title">Session report ready in Gmail</h3>
           <p className="tutor-status-text">
-            Your report for <strong>{submittedSummary.studentName}</strong> (Session #
-            {submittedSummary.sessionNo}, {submittedSummary.displayDate}) has been sent to{' '}
-            <span className="tutor-email-highlight">{TUTOR_REPORT_EMAIL}</span>.
+            Your pre-filled report for <strong>{submittedSummary.studentName}</strong> (Session #
+            {submittedSummary.sessionNo}, {submittedSummary.displayDate}) has been opened in Gmail
+            for <span className="tutor-email-highlight">{TUTOR_REPORT_EMAIL}</span>. Click{' '}
+            <strong>Send</strong> in Gmail to submit the email.
           </p>
           <div className="tutor-status-actions">
-            <button type="button" className="hero-cta-btn primary" onClick={handleResetForAnother}>
+            <a
+              href={submittedSummary.gmailHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-cta-btn primary"
+            >
+              <ion-icon name="logo-google" aria-hidden="true"></ion-icon>
+              <span>Open Gmail to Send</span>
+            </a>
+            <button type="button" className="hero-cta-btn secondary" onClick={handleResetForAnother}>
               <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
               <span>Report another session</span>
             </button>
@@ -786,33 +773,13 @@ function TutorPortal() {
             </p>
           )}
 
-          {submitStatus === 'fallback' && (
-            <section className="content-card tutor-fallback-banner" role="alert">
-              <div className="tutor-fallback-copy">
-                <h4 className="h4">Automatic delivery needs activation or is unavailable</h4>
-                <p>
-                  If this is the first submission, check{' '}
-                  <strong>{TUTOR_REPORT_EMAIL}</strong> for the one-time FormSubmit activation
-                  email, or send this report directly via your email app:
-                </p>
-              </div>
-              <a
-                href={buildMailtoHref(form, tutorSession.email)}
-                className="hero-cta-btn secondary"
-              >
-                <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
-                <span>Open in Email App</span>
-              </a>
-            </section>
-          )}
-
           <div className="tutor-submit-bar">
             <span className="tutor-destination-note">
               <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
-              <span>Submits to {TUTOR_REPORT_EMAIL}</span>
+              <span>Opens Gmail to {TUTOR_REPORT_EMAIL}</span>
             </span>
-            <button type="submit" className="hero-cta-btn primary" disabled={isSubmitting}>
-              <span>{isSubmitting ? 'Submitting...' : 'Submit session'}</span>
+            <button type="submit" className="hero-cta-btn primary">
+              <span>Submit session</span>
               <ion-icon name="send-outline" aria-hidden="true"></ion-icon>
             </button>
           </div>

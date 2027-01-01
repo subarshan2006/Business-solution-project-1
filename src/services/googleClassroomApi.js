@@ -380,22 +380,34 @@ function buildSessionEmailContent({
 }
 
 /**
- * Build a lightweight Gmail Web standalone compose URL (tf=1) with From = admin, To = form email.
+ * Build a lightweight Gmail Web standalone compose URL (tf=1) from explicit fields.
  * Uses encodeURIComponent (%20 spaces) and caps body length to avoid browser/Gmail URL limits.
  */
-export function buildGmailComposeHref(params) {
-  const { recipientList, subject, body } = buildSessionEmailContent(params)
+export function createGmailComposeUrl({ fromEmail, to, subject, body }) {
   const safeBody = body.length > 1200 ? `${body.slice(0, 1180)}...` : body
   const parts = [
     'view=cm',
     'fs=1',
     'tf=1',
-    `to=${encodeURIComponent(recipientList)}`,
-    `su=${encodeURIComponent(subject)}`,
+    `to=${encodeURIComponent(to || '')}`,
+    `su=${encodeURIComponent(subject || '')}`,
     `body=${encodeURIComponent(safeBody)}`,
   ]
-  if (params.fromEmail) {
-    parts.push(`authuser=${encodeURIComponent(params.fromEmail)}`)
+  if (fromEmail) {
+    parts.push(`authuser=${encodeURIComponent(fromEmail)}`)
   }
   return `https://mail.google.com/mail/?${parts.join('&')}`
+}
+
+/**
+ * Build a lightweight Gmail Web standalone compose URL (tf=1) with From = admin, To = form email.
+ */
+export function buildGmailComposeHref(params) {
+  const { recipientList, subject, body } = buildSessionEmailContent(params)
+  return createGmailComposeUrl({
+    fromEmail: params.fromEmail,
+    to: recipientList,
+    subject,
+    body,
+  })
 }

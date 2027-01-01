@@ -5,7 +5,6 @@ export const ADMIN_TUTOR_EMAILS = [
   'kavitha.nextsteptutoring@gmail.com',
   'subarshan195@gmail.com',
 ]
-export const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${TUTOR_REPORT_EMAIL}`
 
 // Paste your Google OAuth 2.0 Web Client ID here (or set VITE_GOOGLE_CLIENT_ID in .env)
 // Create one in Google Cloud Console -> APIs & Services -> Credentials -> OAuth client ID (Web application)
@@ -33,6 +32,7 @@ export const GOOGLE_ADMIN_LOGIN_SCOPES = [
 export const ALLOWED_TUTOR_EMAILS = [
   'nxtsteptutoring.tutor@gmail.com',
   'kavitha.nextsteptutoring.tutor@gmail.com',
+  '727724euit264@skcet.ac.in',
 ]
 
 export const SESSION_TYPES = [
